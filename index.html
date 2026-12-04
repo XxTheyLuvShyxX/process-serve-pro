@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROCESS SERVE PRO — Field Dispatch, Proof &amp; Billing</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --surface-alt: #1c1c1f;
+      --border: #2a2a2e;
+      --text: #ffffff;
+      --muted: #b0b0b8;
+      --orange: #ff5f1f;
+      --orange-glow: rgba(255, 95, 31, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: linear-gradient(145deg, var(--surface), #101012);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--orange);
+      border-radius: 14px;
+      padding: 36px 32px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      margin-bottom: 28px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--orange-glow);
+      color: var(--orange);
+      border: 1px solid var(--orange);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+    h1 span { color: var(--orange); }
+    .subtitle { color: var(--muted); font-size: 16px; max-width: 720px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card h2 {
+      color: var(--orange);
+      font-size: 17px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 12px;
+    }
+    ul { list-style: none; }
+    li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    li::before {
+      content: "▪";
+      position: absolute;
+      left: 0;
+      color: var(--orange);
+      font-weight: bold;
+    }
+    li strong { color: var(--text); }
+    .install-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--orange);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+    .install-box h2 { font-size: 19px; margin-bottom: 12px; }
+    .privacy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .privacy h2 { color: var(--text); font-size: 17px; margin-bottom: 8px; }
+    footer {
+      text-align: center;
+      color: #777780;
+      font-size: 12.5px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">v1.0.2.0 Tester Release &bull; Windows &amp; Android</div>
+      <h1>PROCESS SERVE <span>PRO</span></h1>
+      <p class="subtitle">
+        All-in-one dispatch, GPS-verified field proof, automated client alerts, and Net-terms invoicing built for modern process servers, agencies, and law firms.
+      </p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Client &amp; Law Firm Portal</h2>
+        <ul>
+          <li><strong>Self-Service Requests:</strong> Submit standard or Rush serves with case, court, and recipient details.</li>
+          <li><strong>Live Status Tracking:</strong> Follow every attempt and final disposition in real time.</li>
+          <li><strong>Verified Proof Downloads:</strong> Download exported Proof of Service affidavits and photo evidence.</li>
+          <li><strong>Automated Email Alerts:</strong> Instant notifications for status updates and invoices.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Process Server Field Tools</h2>
+        <ul>
+          <li><strong>Real-Time Dispatch Alerts:</strong> Instant desktop and mobile notifications for Rush jobs.</li>
+          <li><strong>GPS &amp; Photo Verification:</strong> Capture coordinates and camera/gallery evidence on site.</li>
+          <li><strong>One-Tap Proof Export:</strong> Generate formatted Proof of Service records with field notes.</li>
+          <li><strong>Earnings &amp; Workload:</strong> Track active assignments and completed serves.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Agency &amp; Billing Controls</h2>
+        <ul>
+          <li><strong>Custom Invoice Branding:</strong> Configure agency profile and default payment terms (e.g., Net 15).</li>
+          <li><strong>Full Pipeline Dispatch:</strong> Assign, prioritize, and manage agency-wide serve queues.</li>
+          <li><strong>Weekly Reconciliation:</strong> Group closed billing weeks, payouts, and client balances.</li>
+          <li><strong>Cross-Platform Sync:</strong> Seamless cloud sync across Windows Desktop and Android.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="install-box">
+      <h2>Tester Quick-Start Instructions</h2>
+      <ul>
+        <li><strong>Windows (Portable Zip):</strong> Extract the folder, double-click <strong>ProcessServePro.exe</strong>, and click <em>More info &rarr; Run anyway</em> if SmartScreen prompts.</li>
+        <li><strong>Android (APK):</strong> Tap <strong>androidApp-debug.apk</strong> on your phone and allow <em>Install unknown apps</em> when prompted.</li>
+      </ul>
+    </div>
+
+    <section id="privacy" class="privacy">
+      <h2>Privacy Policy</h2>
+      <p>
+        Process Serve Pro collects account registration details, service-of-process job records, uploaded field proof photos/documents, and invoicing records solely to operate dispatch, proof generation, billing, and transactional email notifications. Data is securely stored via cloud database infrastructure and is never sold to third parties. Users may permanently delete their account and associated records anytime inside Settings &rarr; Delete My Account.
+      </p>
+    </section>
+
+    <footer>
+      &copy; 2026 Process Serve Pro &bull; Built with Kotlin Multiplatform
+    </footer>
+  </div>
+</body>
+</html>
