@@ -21,7 +21,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(10, 10, 11, 0.9);
+      background: rgba(10, 10, 11, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid #222226;
     }
@@ -48,6 +48,7 @@
       gap: 22px;
       font-size: 14px;
       color: #c8c8d0;
+      flex-wrap: wrap;
     }
     .nav-links a {
       text-decoration: none;
@@ -173,13 +174,14 @@
       font-size: 14px;
     }
 
-    /* Tester Steps */
+    /* Panels & Steps */
     .panel {
       background: #141416;
       border: 1px solid #26262b;
       border-radius: 14px;
       padding: 28px;
       margin-bottom: 36px;
+      scroll-margin-top: 84px;
     }
     .steps {
       background: #1c1c1f;
@@ -193,7 +195,54 @@
     .steps div:last-child { margin-bottom: 0; }
     strong { color: #ffffff; }
 
-    /* Footer & Privacy */
+    /* Legal Sections */
+    .legal-meta {
+      color: #9e9ea8;
+      font-size: 13px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #26262b;
+    }
+    .legal-meta a {
+      color: #ff5f1f;
+      text-decoration: none;
+    }
+    .legal-meta a:hover { text-decoration: underline; }
+    .legal-block {
+      margin-bottom: 20px;
+    }
+    .legal-block:last-child { margin-bottom: 0; }
+    .legal-block h3 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ff5f1f;
+      margin-bottom: 6px;
+    }
+    .legal-block p {
+      color: #c8c8d0;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .legal-block p:last-child { margin-bottom: 0; }
+    .legal-block ul {
+      margin: 6px 0 8px 20px;
+      color: #c8c8d0;
+      font-size: 14px;
+    }
+    .legal-block li {
+      margin-bottom: 6px;
+    }
+    .legal-caps {
+      background: #1c1c1f;
+      border-left: 3px solid #ff5f1f;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #e4e4ea;
+      margin-top: 8px;
+    }
+
+    /* Footer */
     footer {
       border-top: 1px solid #222226;
       padding-top: 28px;
@@ -206,30 +255,17 @@
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
     }
     .footer-links {
       display: flex;
       gap: 18px;
+      flex-wrap: wrap;
     }
     .footer-links a {
       text-decoration: none;
       color: #c8c8d0;
     }
     .footer-links a:hover { color: #ff5f1f; }
-    .privacy-box {
-      background: #141416;
-      border: 1px solid #26262b;
-      border-radius: 12px;
-      padding: 22px;
-      margin-top: 16px;
-    }
-    .privacy-box h4 {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
   </style>
 </head>
 <body>
@@ -239,14 +275,15 @@
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#testing">Tester Access</a>
-        <a href="#privacy">Privacy</a>
+        <a href="#terms">Terms of Service</a>
+        <a href="#privacy">Privacy Policy</a>
       </div>
     </div>
   </nav>
 
   <main class="container">
     <section class="hero">
-      <div class="tag">Tester Build v1.0.2.0 &bull; Windows &amp; Android</div>
+      <div class="tag">Tester Build v1.0.3 &bull; Windows &amp; Android</div>
       <h1>PROCESS SERVE <span>PRO</span></h1>
       <p class="hero-sub">
         Streamlined dispatch management, field attempt proof, and client billing built for process servers across Windows and Android.
@@ -278,11 +315,11 @@
         </div>
         <div class="card">
           <h3>Field Proof &amp; Logs</h3>
-          <p>Record field attempt notes, timestamps, and proof details directly from mobile and desktop workflows.</p>
+          <p>Record field attempt notes, GPS coordinates, timestamps, photos, and proof forms directly from mobile and desktop workflows.</p>
         </div>
         <div class="card">
-          <h3>Client Billing</h3>
-          <p>Manage service rates, track balances, and generate clear billing records for law firms and clients.</p>
+          <h3>Client Billing &amp; Roll-Up Invoicing</h3>
+          <p>Manage service rates, server pay splits, client invoices, and clear billing records for law firms and agencies.</p>
         </div>
       </div>
     </section>
@@ -291,26 +328,163 @@
       <h2 class="section-title">Tester <span>Installation Guide</span></h2>
       <div class="steps">
         <div><strong>1. Sign In &amp; Open Drive:</strong> Click <em>Access Tester Build Folder (Drive)</em> using the Google account approved for your invite.</div>
-        <div><strong>2. Windows Build:</strong> Download and extract the Windows build zip, run <strong>ProcessServePro.exe</strong>, and select <em>More info &rarr; Run anyway</em> if Windows SmartScreen prompts you.</div>
+        <div><strong>2. Windows Build:</strong> Download and run the Windows installer or extract the build, launch <strong>ProcessServePro.exe</strong>, and select <em>More info &rarr; Run anyway</em> if Windows SmartScreen prompts you.</div>
         <div><strong>3. Android Build:</strong> Download <strong>androidApp-debug.apk</strong> on your device and allow <em>Install unknown apps</em> when prompted.</div>
         <div><strong>4. Tester Guide:</strong> Open <strong>READ_ME_FIRST.html</strong> inside the folder for quick reference notes.</div>
       </div>
     </section>
 
-    <footer id="privacy">
-      <div class="footer-top">
-        <div>&copy; 2026 Process Serve Pro. All rights reserved.</div>
-        <div class="footer-links">
-          <a href="https://processservepro.com">https://processservepro.com</a>
-          <a href="https://processservepro.com/#privacy">Privacy Policy</a>
+    <!-- TERMS OF SERVICE -->
+    <section id="terms" class="panel">
+      <h2 class="section-title">Terms of <span>Service</span></h2>
+      <div class="legal-meta">
+        Version 1.0 &bull; Effective Date: December 5, 2026 &bull; Contact: <a href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>
+      </div>
+
+      <div class="legal-block">
+        <h3>1. Acceptance of Terms &amp; Eligibility</h3>
+        <p>
+          By creating an account, clicking &ldquo;I agree,&rdquo; or accessing or using <strong>PROCESS SERVE PRO</strong> (the &ldquo;Platform&rdquo;), you agree to be legally bound by these Terms of Service (&ldquo;Terms&rdquo;) and our Privacy Policy. You represent that you are at least 18 years old and have full legal authority to bind yourself and any agency, law firm, or business you represent. If you do not agree, do not use the Platform.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>2. Neutral Software Platform &mdash; No Legal Advice &amp; Zero Responsibility for User Mistakes</h3>
+        <p>
+          PROCESS SERVE PRO, including its owner, operators, affiliates, and licensors (collectively, &ldquo;Company&rdquo;), provides software tools only. <strong>Company is not a law firm, court officer, process serving agency, employer, or legal representative, and does not provide legal advice.</strong> Company does not supervise, direct, verify, or control any Employer, Co-Owner, Manager, Process Server, or Client (each, a &ldquo;User&rdquo;).
+        </p>
+        <p>
+          You expressly acknowledge and agree that <strong>Company has zero liability for any error, omission, negligence, misconduct, or mistake made by any Employer, Co-Owner, Manager, Process Server, or Client</strong>, including without limitation:
+        </p>
+        <ul>
+          <li><strong>Service &amp; Legal Mistakes:</strong> Invalid, defective, or improper service of process; serving the wrong person or wrong address; missed court deadlines, expired summonses, or blown statutes of limitations; rejected court filings; or use of an incorrect state form or missing notarization.</li>
+          <li><strong>Field Conduct &amp; Third-Party Harm:</strong> Trespassing, harassment, assault, property damage, bodily injury, traffic accidents, privacy violations, or any unlawful act committed by a Process Server or Agency in the field.</li>
+          <li><strong>Proof &amp; Data Mistakes:</strong> Inaccurate, incomplete, or falsified GPS data, timestamps, property photos, recipient signatures, field notes, or Affidavits of Service / Due Diligence.</li>
+          <li><strong>Team &amp; Account Mistakes:</strong> Unauthorized job edits, deletions, server assignments, or account changes made by an Employer, Co-Owner, or Manager.</li>
+          <li><strong>Billing &amp; Payment Mistakes:</strong> Incorrect quotes, invoice totals, server pay-split calculations, unpaid client invoices, uncollected server payouts, tax reporting errors, or disputes over Square, PayPal, Stripe, ACH, or check payments.</li>
+        </ul>
+      </div>
+
+      <div class="legal-block">
+        <h3>3. Accounts, Roles &amp; Agency Deletion</h3>
+        <p>
+          The Platform supports Original Employer (Agency Owner), Co-Owner, Manager, Process Server, and Client Portal accounts. You are solely responsible for safeguarding your login credentials and all actions taken under your account. Deleting an Original Employer account permanently deletes that Employer account and all Co-Owner, Manager, Process Server accounts, and jobs linked to that agency; independent Client Portal accounts remain active.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>4. Independent Relationship &amp; Licensing</h3>
+        <p>
+          Agencies and Process Servers are independent businesses or contractors, not employees, agents, or partners of Company. Users are solely responsible for obtaining and maintaining all required state and local process server licenses, registrations, bonds, insurance, tax filings, and compliance with all applicable rules of civil procedure.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>5. Plans, Platform Fees &amp; Monthly Roll-Up Billing</h3>
+        <p>
+          Only Original Employer accounts select a Platform plan (Pay-As-You-Go, Growth, or Unlimited). Co-Owners, Managers, Process Servers, and Clients are not billed Platform subscription fees. Unless granted a Free Testing Waiver by the Platform Owner, fees are billed via monthly roll-up invoices (default Net 15 terms) based on the active rates displayed in the app, including per-serve fees, Growth plan overages, and the percentage fee on high-value jobs of $1,000 or more. Overdue invoices may result in account suspension or termination.
+        </p>
+        <p>
+          Payments made through external Square, PayPal, Stripe, ACH, or check links are processed directly between payer and recipient under third-party provider terms. Company does not hold funds in escrow and is not responsible for payment disputes, chargebacks, or processor fees.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>6. Acceptable Use &amp; User Content</h3>
+        <p>
+          You agree not to falsify or spoof GPS coordinates, timestamps, photos, signatures, or court affidavits; not to trespass, harass, or break any law while attempting service; and not to reverse-engineer, scrape, or disrupt the Platform. You retain ownership of documents, photos, and data you upload and grant Company a limited license to host, store, transmit, and display them solely to operate the Platform.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>7. Release of Claims Between Users &amp; Third Parties</h3>
+        <p>
+          Any dispute between a Client, Employer, Co-Owner, Manager, Process Server, or any third-party serve recipient is strictly between those parties. <strong>You irrevocably release and forever discharge Company and its owner from any and all claims, demands, lawsuits, and damages (actual and consequential), known and unknown, arising out of or connected with any mistake, act, omission, or dispute involving another User or third party.</strong>
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>8. Indemnification</h3>
+        <p>
+          You agree to <strong>defend, indemnify, and hold harmless Company and its owner, officers, and agents</strong> from and against any and all claims, lawsuits, subpoenas, regulatory actions, damages, losses, fines, and expenses (including reasonable attorneys&rsquo; fees and court costs) arising out of or related to: (a) any mistake, negligence, or misconduct by you or any Co-Owner, Manager, Process Server, or staff member under your agency; (b) any defective service of process, missed legal deadline, or court challenge to a Proof of Service; (c) any dispute between you and another User or serve recipient; or (d) your violation of these Terms or any law.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>9. Disclaimers &amp; Limitation of Liability</h3>
+        <div class="legal-caps">
+          THE PLATFORM IS PROVIDED &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. COMPANY DOES NOT GUARANTEE UNINTERRUPTED ACCESS, GPS ACCURACY, OFFLINE SYNC DELIVERY, OR COURT ACCEPTANCE OF ANY GENERATED FORM. TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL COMPANY OR ITS OWNER BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, LOST PROFITS, LOST CASES, OR LEGAL MALPRACTICE CLAIMS. COMPANY&rsquo;S TOTAL AGGREGATE LIABILITY FOR ANY CLAIM ARISING OUT OF OR RELATING TO THE PLATFORM SHALL NOT EXCEED THE LESSER OF (A) $100.00 USD OR (B) THE TOTAL PLATFORM FEES YOU ACTUALLY PAID TO COMPANY IN THE THREE (3) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.
         </div>
       </div>
 
-      <div class="privacy-box">
-        <h4>Privacy Policy</h4>
+      <div class="legal-block">
+        <h3>10. Governing Law, Binding Arbitration &amp; Class Action Waiver</h3>
         <p>
-          Process Serve Pro collects only the account, case, field attempt, and billing information you enter to operate the application. Data is used solely to provide app functionality and is not sold to third-party data brokers. For tester support or privacy inquiries, contact the developer through your invite channel.
+          These Terms are governed by the laws of the <strong>State of Michigan</strong>, without regard to conflict-of-law principles. Any dispute between you and Company that cannot be resolved informally shall be resolved exclusively by <strong>binding individual arbitration in Ingham County, Michigan</strong>, under the rules of the American Arbitration Association (AAA). <strong>You waive any right to a jury trial or to participate in any class action, collective action, or representative proceeding against Company or its owner.</strong>
         </p>
+      </div>
+    </section>
+
+    <!-- PRIVACY POLICY -->
+    <section id="privacy" class="panel">
+      <h2 class="section-title">Privacy <span>Policy</span></h2>
+      <div class="legal-meta">
+        Version 1.0 &bull; Effective Date: December 5, 2026 &bull; Contact: <a href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>
+      </div>
+
+      <div class="legal-block">
+        <h3>1. Information We Collect</h3>
+        <ul>
+          <li><strong>Account &amp; Contact Data:</strong> Full name, company/agency/law firm name, email address, phone number, role, service area, license number, agency address, optional payment links (Square, PayPal, Stripe), and Terms acceptance timestamps.</li>
+          <li><strong>Job &amp; Legal Service Data:</strong> Court case numbers, recipient names, primary and alternate addresses, physical/skip-trace notes, uploaded serve packets (PDFs/documents), and client matter references.</li>
+          <li><strong>Field Proof &amp; Device Data:</strong> Property photos taken or uploaded by Process Servers, GPS latitude, longitude, accuracy radius, UTC timestamps, drawn recipient e-signatures, field notes, and activity audit logs.</li>
+          <li><strong>Offline Queue Data:</strong> When a Process Server records proof without internet access, photos and form data are temporarily stored locally on the device until synced to the cloud.</li>
+        </ul>
+      </div>
+
+      <div class="legal-block">
+        <h3>2. How We Use Information</h3>
+        <p>
+          We use collected information solely to operate the Platform: authenticating users, managing agency teams, dispatching serves, generating court-ready Proof of Service forms and Affidavits of Due Diligence, generating client and monthly roll-up invoices, sending transactional email alerts (verification, password reset, quotes, serve updates, and invoices), and maintaining security and legal compliance.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>3. How We Share Information</h3>
+        <p>
+          <strong>We do not sell your personal information.</strong> We share data only as necessary to run the Platform:
+        </p>
+        <ul>
+          <li><strong>Between Linked Parties:</strong> Job details, serve packets, photos, GPS stamps, and proof forms are shared among the relevant Agency (Employer/Co-Owner/Manager), assigned Process Server, and linked Client Portal user.</li>
+          <li><strong>Infrastructure &amp; Email Providers:</strong> We use trusted cloud infrastructure and transactional email providers (such as Supabase) to host databases, authentication, file storage, and notifications.</li>
+          <li><strong>Legal Compliance:</strong> We may disclose information when required by subpoena, court order, or applicable law.</li>
+        </ul>
+      </div>
+
+      <div class="legal-block">
+        <h3>4. Location, Camera &amp; Storage Permissions</h3>
+        <p>
+          Device GPS location is used only when capturing and stamping Proof of Service attempts. Camera and file storage access are used only when you choose to take/attach property photos, upload serve packets, or export/print PDFs and CSVs.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>5. Data Retention, Security &amp; Account Deletion</h3>
+        <p>
+          We protect data using encrypted HTTPS/TLS connections, role-based access controls, and authenticated cloud storage, though no system is 100% immune to risk. Deleting a job removes its associated proof photos and serve packet files from cloud storage. You may delete your account at any time under <strong>Settings &rarr; My Account Controls</strong> or by emailing <a href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>, except where retention is required by law or for financial/tax records. The Platform is not intended for anyone under 18 years of age.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-top">
+        <div>&copy; 2026 Process Serve Pro. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="https://processservepro.com">processservepro.com</a>
+          <a href="#terms">Terms of Service</a>
+          <a href="#privacy">Privacy Policy</a>
+          <a href="mailto:processservepro@gmail.com">Support</a>
+        </div>
       </div>
     </footer>
   </main>
