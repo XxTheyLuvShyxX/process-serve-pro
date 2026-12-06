@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PROCESS SERVE PRO — Web &amp; iOS App</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ff6a00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ServePro" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0d10;
+      --panel: #13171d;
+      --card: #1a1f27;
+      --input: #222731;
+      --border: #343b46;
+      --orange: #ff6a00;
+      --orange-bright: #ff8524;
+      --orange-dim: #9c4200;
+      --white: #f5f7fa;
+      --muted: #a8b0bc;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    body {
+      background: radial-gradient(circle at 50% 35%, rgba(255, 106, 0, 0.08), transparent 55%),
+                  linear-gradient(180deg, #111419 0%, #0b0d10 55%, #07080a 100%);
+      color: var(--white);
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+    a { color: var(--orange-bright); }
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(19, 23, 29, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 106, 0, 0.5);
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { font-size: 18px; font-weight: 900; letter-spacing: 0.6px; color: var(--orange-bright); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 14px 14px 90px; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 106, 0, 0.4);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card.green-border { border-color: rgba(34, 197, 94, 0.7); }
+    .card.red-border { border-color: rgba(239, 68, 68, 0.65); }
+    .subcard {
+      background: var(--panel);
+      border: 1px solid #2c3340;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .auth-wrap { max-width: 510px; margin: 28px auto; background: rgba(19, 23, 29, 0.96); border: 1.5px solid var(--orange); }
+    h2 { font-size: 18px; font-weight: 800; color: var(--orange-bright); margin-bottom: 6px; }
+    h3 { font-size: 15.5px; font-weight: 800; color: var(--white); margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .orange { color: var(--orange-bright); }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .divider { height: 1px; background: rgba(255, 106, 0, 0.25); margin: 12px 0; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 9px 0 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--input); color: var(--white);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--orange); }
+    input:disabled { opacity: 0.65; }
+    textarea { min-height: 70px; resize: vertical; }
+
+    /* Buttons & Chips */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--orange); color: var(--white); font-weight: 800; font-size: 13.5px;
+      border: none; border-radius: 8px; padding: 10px 15px; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--orange-bright); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-pill { border-radius: 999px; height: 46px; }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: transparent; color: var(--orange-bright);
+      border: 1px solid var(--orange); font-weight: 700; font-size: 12.5px;
+      border-radius: 8px; padding: 7px 12px; cursor: pointer; text-decoration: none;
+    }
+    .btn-outline:hover { background: rgba(255, 106, 0, 0.12); }
+    .btn-outline.white { color: var(--white); border-color: rgba(255, 106, 0, 0.7); }
+    .btn-outline.green { color: var(--green); border-color: var(--green); }
+    .btn-outline.red { color: var(--red); border-color: var(--red); }
+    .btn-green { background: var(--green); color: #0b0d10; }
+    .btn-red { background: var(--red); color: var(--white); }
+
+    .tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      background: var(--card); color: var(--muted); border: 1px solid #2e3540;
+      border-radius: 10px; padding: 7px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--orange); color: var(--white); border-color: var(--orange-bright); }
+    .chip.soft.active { background: rgba(255, 106, 0, 0.24); color: var(--orange-bright); border-color: var(--orange); }
+    .chip.green-sel.active { background: var(--green); color: #0b0d10; border-color: var(--green); }
+
+    .badge {
+      display: inline-block; font-size: 11.5px; font-weight: 800;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(255, 106, 0, 0.16); color: var(--orange-bright);
+    }
+    .badge.green { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+    .badge.red { background: rgba(239, 68, 68, 0.18); color: var(--red); }
+
+    .banner {
+      padding: 9px 14px; font-size: 13px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .banner.err { background: rgba(239, 68, 68, 0.18); color: var(--red); }
+    .banner.ok { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+    .banner.warn { background: rgba(255, 106, 0, 0.2); color: var(--orange-bright); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; font-size: 13.5px; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--orange); margin-top: 2px; flex-shrink: 0; }
+
+    .plan-opt {
+      background: var(--panel); border: 1px solid #2e3540; border-radius: 9px;
+      padding: 11px; margin-bottom: 8px; cursor: pointer;
+    }
+    .plan-opt.selected { background: rgba(255, 106, 0, 0.18); border: 1.5px solid var(--orange-bright); }
+
+    /* Photo & Signature */
+    .proof-img {
+      width: 100%; max-height: 220px; object-fit: contain;
+      background: var(--input); border: 1px solid rgba(255, 106, 0, 0.4);
+      border-radius: 8px; margin: 6px 0;
+    }
+    .sig-box {
+      width: 100%; height: 135px; background: var(--input);
+      border: 1.5px solid var(--orange); border-radius: 8px; touch-action: none; display: block;
+    }
+
+    /* Official Printable Sheet */
+    .paper-sheet {
+      background: #ffffff; color: #111111; border-radius: 8px; padding: 18px;
+      font-family: "Times New Roman", Georgia, serif; font-size: 13px; line-height: 1.45;
+    }
+    .paper-sheet h3 { color: #000; text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+    .paper-sheet table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+    .paper-sheet td, .paper-sheet th { border: 1px solid #333; padding: 5px 7px; text-align: left; }
+
+    /* Preformatted report */
+    .pre-box {
+      background: var(--panel); border: 1px solid rgba(255, 106, 0, 0.35);
+      border-radius: 8px; padding: 12px; font-family: Consolas, monospace;
+      font-size: 12px; white-space: pre-wrap; color: var(--white); max-height: 260px; overflow-y: auto;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.8);
+      display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal {
+      background: var(--panel); border: 1.5px solid var(--orange);
+      border-radius: 14px; padding: 18px; width: 100%; max-width: 640px;
+      max-height: 92vh; overflow-y: auto;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+      background: var(--orange); color: var(--white); font-weight: 800; font-size: 14px;
+      border: none; border-radius: 14px; padding: 14px 20px; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 106, 0, 0.45);
+    }
+    .fab:hover { background: var(--orange-bright); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; left: 0; top: 0; width: 100%; background: #fff; color: #000; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header id="topbar" class="topbar hidden">
+    <div>
+      <div class="brand">PROCESS SERVE PRO</div>
+      <div id="userSubtitle" class="brand-sub"></div>
+    </div>
+    <div class="row">
+      <button class="btn-outline white" onclick="manualRefresh()">Refresh</button>
+      <button class="btn-outline" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- GLOBAL BANNERS -->
+  <div id="maintBanner" class="banner err hidden">Maintenance Mode Active — Some platform operations may be paused.</div>
+  <div id="globalMsgBanner" class="banner warn hidden"></div>
+  <div id="liveAlertBanner" class="banner warn hidden">
+    <span id="liveAlertText"></span>
+    <button class="btn-outline btn-sm" onclick="clearLiveAlert()">OK</button>
+  </div>
+  <div id="globalErrBanner" class="banner err hidden">
+    <span id="globalErrText"></span>
+    <button class="btn-outline red btn-sm" onclick="clearBannerError()">Dismiss</button>
+  </div>
+  <div id="globalOkBanner" class="banner ok hidden">
+    <span id="globalOkText"></span>
+    <button class="btn-outline green btn-sm" onclick="document.getElementById('globalOkBanner').classList.add('hidden')">OK</button>
+  </div>
+
+  <main class="container">
+    <!-- iOS INSTALL TIP -->
+    <div id="iosTip" class="card hidden" style="border-color:var(--orange-bright);background:rgba(255,106,0,0.12);">
+      <div class="between">
+        <span style="font-size:13px;"><strong>iPhone / iPad Tip:</strong> Tap <strong>Share &rarr; Add to Home Screen</strong> to run ServePro full-screen and protect offline data.</span>
+        <button class="btn-outline btn-sm" onclick="document.getElementById('iosTip').classList.add('hidden')">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- AUTH VIEW -->
+    <section id="authView" class="card auth-wrap">
+      <div id="signupScreen">
+        <div class="brand" style="font-size:24px;">PROCESS SERVE PRO</div>
+        <h3 id="suHeading" style="margin-top:4px;">Employer Registration</h3>
+        <p id="suDesc" class="muted" style="margin-bottom:10px;">Register your process serving agency. We'll email you a confirmation summary and verification link.</p>
+
+        <div class="tabs">
+          <button id="suRoleEmp" class="chip active" style="flex:1;" onclick="setSignupRole('EMPLOYER')">Employer (Agency)</button>
+          <button id="suRoleCli" class="chip" style="flex:1;" onclick="setSignupRole('CLIENT')">Client Portal</button>
+        </div>
+        <div class="divider"></div>
+
+        <form onsubmit="handleSignup(event)">
+          <label>Full Name *</label>
+          <input id="suName" type="text" required />
+
+          <label id="suCompanyLabel">Company / Process Agency Name *</label>
+          <input id="suCompany" type="text" />
+
+          <div id="suPlanBlock" class="subcard" style="margin-top:10px;">
+            <div style="font-size:13px;font-weight:800;color:var(--orange-bright);margin-bottom:4px;">Choose Agency Plan *</div>
+            <p class="muted" style="margin-bottom:8px;">Only Employer agencies choose a plan. Beta / Free Testing Access can be granted by the platform owner after registration.</p>
+            <div id="suPlanOptions"></div>
+          </div>
+
+          <div class="grid-2">
+            <div><label>Password (6+ chars) *</label><input id="suPass" type="password" minlength="6" required /></div>
+            <div><label>Confirm Password *</label><input id="suPass2" type="password" minlength="6" required /></div>
+          </div>
+
+          <label id="suEmailLabel">Work Email Address *</label>
+          <input id="suEmail" type="email" required />
+
+          <label>Mobile Phone Number *</label>
+          <input id="suPhone" type="tel" required placeholder="(555) 123-4567" />
+
+          <label class="check-row">
+            <input id="suAgree" type="checkbox" onchange="updateSignupBtn()" />
+            <span>I agree to the <a href="https://processservepro.com/terms.html" target="_blank">Terms of Service</a> and <a href="https://processservepro.com/privacy.html" target="_blank">Privacy Policy</a></span>
+          </label>
+
+          <button id="suSubmitBtn" type="submit" class="btn btn-pill btn-full" disabled>Create Account &amp; Verify Email</button>
+        </form>
+
+        <div class="divider"></div>
+        <button class="btn-outline btn-full" onclick="switchAuthScreen('LOGIN')">Staff, Client Portal, or Existing Account? Log In Here</button>
+      </div>
+
+      <div id="loginScreen" class="hidden">
+        <button class="btn-outline btn-sm" style="margin-bottom:10px;" onclick="switchAuthScreen('SIGN_UP')">&larr; Back to Employer Sign Up</button>
+        <div class="brand" style="font-size:24px;">PROCESS SERVE PRO</div>
+        <p class="muted" style="margin-bottom:10px;">Sign In — Employers, Staff, Process Servers &amp; Client Firms</p>
+        <div class="divider"></div>
+
+        <form onsubmit="handleLogin(event)">
+          <label>Email Address</label>
+          <input id="loginEmail" type="email" required />
+          <label>Password</label>
+          <input id="loginPass" type="password" required />
+          <div style="margin-top:14px;">
+            <button id="loginBtn" type="submit" class="btn btn-pill btn-full">Sign In</button>
+          </div>
+        </form>
+
+        <div style="margin-top:10px;">
+          <button class="btn-outline btn-full" onclick="sendPasswordResetCode()">Reset Password — Send Code to My Email</button>
+        </div>
+
+        <div id="resetCodeBlock" class="subcard hidden">
+          <div id="resetCodeTitle" style="font-size:13px;font-weight:800;color:var(--orange-bright);">Enter Reset Code</div>
+          <label>Reset Code from Email *</label>
+          <input id="resetCodeInput" type="text" />
+          <label>New Password (6+ chars) *</label>
+          <input id="resetNewPass" type="password" minlength="6" />
+          <label>Confirm New Password *</label>
+          <input id="resetNewPass2" type="password" minlength="6" />
+          <button class="btn btn-full" style="margin-top:10px;" onclick="verifyResetCode()">Verify Code &amp; Reset Password</button>
+        </div>
+
+        <div id="resendVerifyBlock" class="hidden" style="margin-top:8px;">
+          <button class="btn-outline btn-full" onclick="resendVerification()">Re-send verification link</button>
+        </div>
+
+        <p class="muted" style="margin-top:12px;">Process Servers &amp; Law Firm Clients: Use the login credentials issued by your agency.</p>
+        <div class="divider"></div>
+        <button class="btn-outline btn-full" onclick="switchAuthScreen('SIGN_UP')">New Employer? Create &amp; Verify Account</button>
+      </div>
+    </section>
+
+    <!-- FIRST-LOGIN TERMS GATE -->
+    <section id="termsGateView" class="card auth-wrap hidden">
+      <div class="brand" style="font-size:22px;">PROCESS SERVE PRO</div>
+      <h3 style="margin-top:6px;">Terms &amp; Privacy Agreement Required</h3>
+      <p id="termsGateDesc" class="muted" style="margin:6px 0 12px;"></p>
+      <div class="divider"></div>
+      <label class="check-row">
+        <input id="gateAgree" type="checkbox" onchange="document.getElementById('gateBtn').disabled = !this.checked" />
+        <span>I agree to the <a href="https://processservepro.com/terms.html" target="_blank">Terms of Service</a> and <a href="https://processservepro.com/privacy.html" target="_blank">Privacy Policy</a></span>
+      </label>
+      <button id="gateBtn" class="btn btn-pill btn-full" disabled onclick="acceptTermsGate()">Agree &amp; Continue</button>
+      <button class="btn-outline btn-full" style="margin-top:8px;" onclick="signOut()">Sign Out</button>
+    </section>
+
+    <!-- MAIN DASHBOARD VIEW -->
+    <section id="appView" class="hidden">
+      <div id="mainTabs" class="tabs"></div>
+      <div id="tabContent"></div>
+    </section>
+  </main>
+
+  <button id="fabBtn" class="fab hidden" onclick="handleFabClick()"></button>
+
+  <!-- GENERIC MODAL HOST -->
+  <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
+    <div id="modalBody" class="modal"></div>
+  </div>
+
+<script>
+// =========================================================================
+// SUPABASE CONFIG & CONSTANTS (Exact match to EagleOpModels & EagleOpStore)
+// =========================================================================
+const SUPABASE_URL = "https://ofmbisnmjgmbfrdivpao.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_bSYn5a0XAx65IeIKg46eyA_-bEFupbc";
+const CURRENT_TERMS_VERSION = "1.0";
+const GROWTH_MONTHLY_SERVE_LIMIT = 75;
+const HIGH_VALUE_JOB_THRESHOLD = 1000.0;
+const PACKET_LIST_PREFIX = "PACKET_LIST_V1:";
+const QUOTE_BATCH_PREFIX = "QB_";
+const OFFLINE_KEY = "psp_web_offline_queue_v2";
+const DEV_OWNER_EMAILS = new Set(["processservepro@gmail.com"]);
+
+const US_STATES = [
+  "AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME",
+  "MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI",
+  "SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"
+];
+
+
+const STATE_PROOF_RULES = {
+  AL: { stateName:"Alabama", formCode:"AL-RET", formTitle:"Alabama Return / Affidavit of Service of Process", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Ala. R. Civ. P. 4.1 / 4.2", defaultCapacityNote:"Disinterested adult (19+) or authorized process server.", declarationText:"Under oath before a notary public, the undersigned states that service was executed as set forth above." },
+  AK: { stateName:"Alaska", formCode:"AK-CIV-105", formTitle:"Alaska Proof of Service / Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Alaska R. Civ. P. 4", defaultCapacityNote:"Person 18+ not a party to the action or authorized officer.", declarationText:"Sworn/affirmed before a notary or officer authorized to administer oaths in Alaska." },
+  AZ: { stateName:"Arizona", formCode:"AZ-AFF", formTitle:"Arizona Affidavit of Service (Certified / Registered Private Process Server)", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Ariz. R. Civ. P. 4 / ACJA § 7-204", defaultCapacityNote:"Certified process server or court-appointed person.", declarationText:"Being first duly sworn upon oath, deposes and states that service was completed as recorded." },
+  AR: { stateName:"Arkansas", formCode:"AR-RET", formTitle:"Arkansas Proof of Service of Summons", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Ark. R. Civ. P. 4(g)", defaultCapacityNote:"Person 18+ not a party, or court-appointed server.", declarationText:"Sworn to and subscribed before a notary public in and for the stated jurisdiction." },
+  CA: { stateName:"California", formCode:"POS-010", formTitle:"California Proof of Service of Summons (POS-010)", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Cal. Code Civ. Proc. § 417.10 / CRC 2.150", defaultCapacityNote:"Registered California process server (B&P § 22350) or non-party 18+.", declarationText:"I declare under penalty of perjury under the laws of the State of California that the foregoing is true and correct." },
+  CO: { stateName:"Colorado", formCode:"CO-JDF-98", formTitle:"Colorado Return of Service (JDF 98)", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Colo. R. Civ. P. 4(h)", defaultCapacityNote:"Person 18+ whose age is at least 18 and who is not a party.", declarationText:"I declare under penalty of perjury under the law of Colorado that the foregoing is true and correct." },
+  CT: { stateName:"Connecticut", formCode:"CT-RET", formTitle:"Connecticut Proper Officer / Indifferent Person Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Conn. Gen. Stat. § 52-46 / § 52-50", defaultCapacityNote:"State Marshal or authorized indifferent person where permitted.", declarationText:"Signed and endorsed as true and accurate return of service under Connecticut law." },
+  DE: { stateName:"Delaware", formCode:"DE-RET", formTitle:"Delaware Return / Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Del. Super. Ct. Civ. R. 4(f)", defaultCapacityNote:"Person 18+ specially appointed or authorized officer.", declarationText:"Sworn to and subscribed before me on the date indicated." },
+  DC: { stateName:"District of Columbia", formCode:"DC-RET", formTitle:"District of Columbia Affidavit of Service of Process", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"D.C. Super. Ct. Civ. R. 4(l)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"I declare or affirm under penalty of perjury that the foregoing is true and correct." },
+  FL: { stateName:"Florida", formCode:"FL-RET", formTitle:"Florida Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Fla. Stat. § 48.21 / § 92.525", defaultCapacityNote:"Certified Process Server or Special Process Server appointed by Sheriff/Court.", declarationText:"Under penalties of perjury, I declare that I have read the foregoing return of service and that the facts stated in it are true." },
+  GA: { stateName:"Georgia", formCode:"GA-RET", formTitle:"Georgia Entry / Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"O.C.G.A. § 9-11-4(h) / § 9-10-9", defaultCapacityNote:"Permanent process server or court-appointed citizen 18+ not a party.", declarationText:"Executed as official proof/affidavit of service in accordance with Georgia law." },
+  HI: { stateName:"Hawaii", formCode:"HI-RET", formTitle:"Hawaii Proof / Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Haw. R. Civ. P. 4(g)", defaultCapacityNote:"Authorized server or person 18+ not a party to the action.", declarationText:"Subscribed and sworn to before a notary public." },
+  ID: { stateName:"Idaho", formCode:"ID-RET", formTitle:"Idaho Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Idaho R. Civ. P. 4(k)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"I certify under penalty of perjury pursuant to the law of the State of Idaho that the foregoing is true and correct." },
+  IL: { stateName:"Illinois", formCode:"IL-RET", formTitle:"Illinois Return / Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"735 ILCS 5/2-202 / 735 ILCS 5/1-109", defaultCapacityNote:"Licensed private detective/agency or person 18+ not a party where permitted.", declarationText:"Under penalties as provided by law pursuant to Section 1-109 of the Code of Civil Procedure, the undersigned certifies that the statements set forth in this instrument are true and correct." },
+  IN: { stateName:"Indiana", formCode:"IN-RET", formTitle:"Indiana Return of Service of Summons", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Ind. Trial Rule 4.15", defaultCapacityNote:"Sheriff or person 18+ who is not a party or has no interest in the subject matter.", declarationText:"I affirm, under the penalties for perjury, that the foregoing representations are true." },
+  IA: { stateName:"Iowa", formCode:"IA-RET", formTitle:"Iowa Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Iowa R. Civ. P. 1.308", defaultCapacityNote:"Disinterested person 18+ not a party to the action.", declarationText:"Subscribed and sworn to before me on the date stated." },
+  KS: { stateName:"Kansas", formCode:"KS-RET", formTitle:"Kansas Return on Service of Summons", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"K.S.A. 60-312", defaultCapacityNote:"Person 18+ authorized to serve process who is not a party.", declarationText:"I declare under penalty of perjury under the laws of the state of Kansas that the foregoing is true and correct." },
+  KY: { stateName:"Kentucky", formCode:"KY-AOC-015", formTitle:"Kentucky Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Ky. R. Civ. P. 4.01 / 4.03", defaultCapacityNote:"Person 18+ other than a party or party's attorney.", declarationText:"Sworn to and subscribed before me." },
+  LA: { stateName:"Louisiana", formCode:"LA-RET", formTitle:"Louisiana Return of Citation / Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"La. Code Civ. Proc. art. 1292 / 1293", defaultCapacityNote:"Sheriff or court-appointed person 18+ not a party.", declarationText:"Executed as return of service pursuant to Louisiana Code of Civil Procedure." },
+  ME: { stateName:"Maine", formCode:"ME-RET", formTitle:"Maine Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Me. R. Civ. P. 4(h)", defaultCapacityNote:"Sheriff, deputy, or person 18+ not a party.", declarationText:"Sworn to and subscribed before me." },
+  MD: { stateName:"Maryland", formCode:"MD-RET", formTitle:"Maryland Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Md. Rule 2-126", defaultCapacityNote:"Person 18+ including a private process server, who is not a party.", declarationText:"I solemnly affirm under the penalties of perjury that the contents of the foregoing paper are true to the best of my knowledge, information, and belief." },
+  MA: { stateName:"Massachusetts", formCode:"MA-RET", formTitle:"Massachusetts Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Mass. R. Civ. P. 4(f)", defaultCapacityNote:"Constable, deputy sheriff, or disinterested person appointed by the court.", declarationText:"Signed under the pains and penalties of perjury." },
+  MI: { stateName:"Michigan", formCode:"MC 01", formTitle:"Michigan Proof of Service (MC 01 / MCR 2.104)", defaultTemplate:"MICHIGAN_MC_01", requiresNotaryByDefault:false, statutoryAuthority:"MCR 2.103 / MCR 2.104 / MCL 600.1910", defaultCapacityNote:"Legally competent adult not a party or officer of a corporate party.", declarationText:"I declare that the statements above are true to the best of my information, knowledge, and belief." },
+  MN: { stateName:"Minnesota", formCode:"MN-AFF", formTitle:"Minnesota Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Minn. R. Civ. P. 4.06", defaultCapacityNote:"Sheriff or any other person not less than 18 years of age and not a party.", declarationText:"Subscribed and sworn to before me." },
+  MS: { stateName:"Mississippi", formCode:"MS-RET", formTitle:"Mississippi Proof of Service of Process", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Miss. R. Civ. P. 4(f)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"Sworn to and subscribed before me." },
+  MO: { stateName:"Missouri", formCode:"MO-RET", formTitle:"Missouri Return / Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Mo. R. Civ. P. 54.20", defaultCapacityNote:"Sheriff or person 18+ authorized by court/statute who is not a party.", declarationText:"Subscribed and sworn to before me." },
+  MT: { stateName:"Montana", formCode:"MT-RET", formTitle:"Montana Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Mont. R. Civ. P. 4(t)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"I declare under penalty of perjury that the foregoing is true and correct." },
+  NE: { stateName:"Nebraska", formCode:"NE-RET", formTitle:"Nebraska Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Neb. Rev. Stat. § 25-507.01", defaultCapacityNote:"Sheriff or person 19+ not a party to the action.", declarationText:"Subscribed and sworn to before me." },
+  NV: { stateName:"Nevada", formCode:"NV-RET", formTitle:"Nevada Declaration / Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"NRCP 4(d) / NRS 53.045", defaultCapacityNote:"Person 18+ not a party to the action (licensed server where required).", declarationText:"I declare under penalty of perjury under the law of the State of Nevada that the foregoing is true and correct." },
+  NH: { stateName:"New Hampshire", formCode:"NH-RET", formTitle:"New Hampshire Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"RSA 510:2 / N.H. R. Civ. P. 4", defaultCapacityNote:"Sheriff, deputy, or authorized person.", declarationText:"Executed as official return of service under New Hampshire law." },
+  NJ: { stateName:"New Jersey", formCode:"NJ-RET", formTitle:"New Jersey Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"N.J. Ct. R. 4:4-7", defaultCapacityNote:"Person 18+ whose name and address appear on proof and who is not a party.", declarationText:"I certify that the foregoing statements made by me are true. I am aware that if any of the foregoing statements made by me are willfully false, I am subject to punishment." },
+  NM: { stateName:"New Mexico", formCode:"NM-RET", formTitle:"New Mexico Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"NMRA 1-004(L)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"Under penalty of perjury, I declare that I have examined this return of service and to the best of my knowledge and belief it is true, correct, and complete." },
+  NY: { stateName:"New York", formCode:"NY-AFF", formTitle:"New York Affidavit of Service (CPLR 306)", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"N.Y. CPLR § 306", defaultCapacityNote:"Person 18+ not a party to the action (NYC DCA licensed server where applicable).", declarationText:"Sworn to before me on the date indicated." },
+  NC: { stateName:"North Carolina", formCode:"NC-AOC-CV-100", formTitle:"North Carolina Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"N.C. Gen. Stat. § 1A-1, Rule 4(j2)", defaultCapacityNote:"Sheriff or person 21+ not a party and not related to a party.", declarationText:"Sworn to and subscribed before me." },
+  ND: { stateName:"North Dakota", formCode:"ND-RET", formTitle:"North Dakota Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"N.D.R. Civ. P. 4(i)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"I declare under penalty of perjury under the law of North Dakota that the foregoing is true and correct." },
+  OH: { stateName:"Ohio", formCode:"OH-RET", formTitle:"Ohio Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Ohio Civ. R. 4.1 / 4.3", defaultCapacityNote:"Person 18+ not a party and not related by blood or marriage to a party.", declarationText:"Executed as proof of service pursuant to Ohio Rules of Civil Procedure." },
+  OK: { stateName:"Oklahoma", formCode:"OK-RET", formTitle:"Oklahoma Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"12 O.S. § 2004(G)", defaultCapacityNote:"Licensed process server or person 18+ authorized not a party.", declarationText:"Subscribed and sworn to before me." },
+  OR: { stateName:"Oregon", formCode:"OR-ORCP-7F", formTitle:"Oregon Proof of Service (ORCP 7F)", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Or. R. Civ. P. 7 F", defaultCapacityNote:"Competent person 18+ who is a resident of Oregon or another state and not a party.", declarationText:"I hereby declare that the above statement is true to the best of my knowledge and belief, and that I understand it is made for use as evidence in court and is subject to penalty for perjury." },
+  PA: { stateName:"Pennsylvania", formCode:"PA-RET", formTitle:"Pennsylvania Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Pa.R.C.P. No. 405", defaultCapacityNote:"Competent adult who is not a party to the action.", declarationText:"I verify that the statements in this return of service are true and correct. I understand that false statements herein are made subject to the penalties of 18 Pa.C.S. § 4904 relating to unsworn falsification to authorities." },
+  RI: { stateName:"Rhode Island", formCode:"RI-RET", formTitle:"Rhode Island Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"R.I. Super. R. Civ. P. 4(l)", defaultCapacityNote:"Person 18+ not a party to the action or authorized officer.", declarationText:"Subscribed and sworn to before me." },
+  SC: { stateName:"South Carolina", formCode:"SC-AFF", formTitle:"South Carolina Affidavit of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"S.C. R. Civ. P. 4(g)", defaultCapacityNote:"Person 18+ not a party to the action and not its attorney.", declarationText:"Sworn to before me on the date indicated." },
+  SD: { stateName:"South Dakota", formCode:"SD-RET", formTitle:"South Dakota Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"SDCL § 15-6-4(g)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"Subscribed and sworn to before me." },
+  TN: { stateName:"Tennessee", formCode:"TN-RET", formTitle:"Tennessee Return on Service of Summons", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Tenn. R. Civ. P. 4.03", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"Sworn to and subscribed before me." },
+  TX: { stateName:"Texas", formCode:"TX-RET", formTitle:"Texas Officer / Authorized Server Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Tex. R. Civ. P. 107 / Tex. Civ. Prac. & Rem. Code § 132.001", defaultCapacityNote:"JBCC-certified process server or person 18+ authorized by court order, not a party.", declarationText:"My name is above, my date of birth and address are stated, and I declare under penalty of perjury that the foregoing is true and correct." },
+  UT: { stateName:"Utah", formCode:"UT-RET", formTitle:"Utah Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Utah R. Civ. P. 4(e)", defaultCapacityNote:"Person 18+ at the time of service and not a party or party's attorney.", declarationText:"I declare under criminal penalty under the law of Utah that the foregoing is true and correct." },
+  VT: { stateName:"Vermont", formCode:"VT-RET", formTitle:"Vermont Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Vt. R. Civ. P. 4(l)", defaultCapacityNote:"Sheriff, constable, or person 18+ specially appointed/authorized.", declarationText:"Dated and signed as proof/return of service under Vermont rules." },
+  VA: { stateName:"Virginia", formCode:"VA-RET", formTitle:"Virginia Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Va. Code § 8.01-325", defaultCapacityNote:"Sheriff or person 18+ not a party or otherwise interested in the subject matter.", declarationText:"Executed as return of service pursuant to Virginia Code § 8.01-325." },
+  WA: { stateName:"Washington", formCode:"WA-RET", formTitle:"Washington Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"Wash. CR 4(g) / RCW 5.50.050", defaultCapacityNote:"Person 18+ competent to be a witness and not a party to the action.", declarationText:"I declare under penalty of perjury under the laws of the state of Washington that the foregoing is true and correct." },
+  WV: { stateName:"West Virginia", formCode:"WV-RET", formTitle:"West Virginia Return of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"W. Va. R. Civ. P. 4(l)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"Subscribed and sworn to before me." },
+  WI: { stateName:"Wisconsin", formCode:"WI-RET", formTitle:"Wisconsin Affidavit / Authentication of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:true, statutoryAuthority:"Wis. Stat. § 801.10(4)", defaultCapacityNote:"Resident of Wisconsin or another state, not a party to the action.", declarationText:"Subscribed and sworn to before me." },
+  WY: { stateName:"Wyoming", formCode:"WY-RET", formTitle:"Wyoming Proof of Service", defaultTemplate:"GENERAL_AFFIDAVIT", requiresNotaryByDefault:false, statutoryAuthority:"W.R.C.P. 4(s)", defaultCapacityNote:"Person 18+ not a party to the action.", declarationText:"Executed as proof of service pursuant to Wyoming Rules of Civil Procedure." }
+};
+
+function ruleForCode(code) {
+  const c = (code || "").trim().toUpperCase();
+  return STATE_PROOF_RULES[c] || STATE_PROOF_RULES.MI;
+}
+
+function detectStateCode(serviceState = "", serviceArea = "") {
+  const direct = (serviceState || "").trim().toUpperCase();
+  if (direct.length === 2 && STATE_PROOF_RULES[direct]) return direct;
+  for (const [k, v] of Object.entries(STATE_PROOF_RULES)) {
+    if (v.stateName.toUpperCase() === direct) return k;
+  }
+  const area = (serviceArea || "").trim();
+  if (area) {
+    const tail = area.split(",").pop().trim().toUpperCase();
+    if (tail.length === 2 && STATE_PROOF_RULES[tail]) return tail;
+    const tokens = area.split(/[^A-Za-z]+/).map(t => t.toUpperCase()).filter(t => t.length >= 2).reverse();
+    for (const tok of tokens) {
+      if (tok.length === 2 && STATE_PROOF_RULES[tok]) return tok;
+      for (const [k, v] of Object.entries(STATE_PROOF_RULES)) {
+        if (v.stateName.toUpperCase() === tok) return k;
+      }
+    }
+  }
+  return "MI";
+}
+
+function buildFormattedProofText(j, log) {
+  const f = log.proofForm || {};
+  const rule = ruleForCode(f.jurisdictionStateCode);
+  const heading = f.stateFormTitle || (f.formTemplate === "MICHIGAN_MC_01" ? "Summons (3/23)" : rule.formTitle);
+  return [
+    "========================================",
+    "PROCESS SERVE PRO — OFFICIAL PROOF OF SERVICE",
+    "========================================",
+    `Jurisdiction: ${rule.stateName} (${f.jurisdictionStateCode || 'MI'}) • Code: ${rule.formCode}`,
+    `Form Title:   ${heading}`,
+    `Authority:    ${rule.statutoryAuthority}`,
+    `Case Number:  ${f.caseNumber || j.caseNumber}`,
+    `Attempt #:    ${log.attemptNumber} (${log.outcome})`,
+    `Served / Att: ${f.isServed ? "Served" : "Unable to Complete Service"}`,
+    f.isServed && f.serviceMethod ? `Method:       ${f.serviceMethod}` : "",
+    `Recipient:    ${f.recipientName || j.recipientName}`,
+    `Date / Time:  ${f.dateTimeOfService || ""}`,
+    `Address:      ${f.placeOrAddress || ""}`,
+    `Server Note:  ${rule.defaultCapacityNote}`,
+    "----------------------------------------",
+    "FEES & MILEAGE",
+    `  Service Fee:     $${f.serviceFee || '0.00'} (${f.serviceMiles || '0'} mi -> $${f.serviceMileageFee || '0.00'})`,
+    `  Bad Address Fee: $${f.incorrectAddressFee || '0.00'} (${f.incorrectAddressMiles || '0'} mi -> $${f.incorrectAddressMileageFee || '0.00'})`,
+    `  TOTAL FEE:       $${f.totalFee || '0.00'}`,
+    "----------------------------------------",
+    "DECLARATION / EXECUTION",
+    `  ${rule.declarationText}`,
+    `  Server Signature: ${f.serverSignature || ""}`,
+    `  Printed Name:     ${f.serverPrintedName || ""}`,
+    f.includeNotaryBlock ? `----------------------------------------\nNOTARY ACKNOWLEDGMENT\n  Jurisdiction: ${f.notaryCountyState || rule.stateName}\n  Subscribed & sworn to before me on _______________________.\n  Notary Signature: _______________________` : "",
+    "----------------------------------------",
+    `GPS: ${f.gpsLatitude ? `${Number(f.gpsLatitude).toFixed(5)}, ${Number(f.gpsLongitude).toFixed(5)}` : "Unavailable"} • UTC: ${f.gpsTimestamp || ""}`,
+    log.notes ? `Field Notes: ${log.notes}` : "",
+    "========================================"
+  ].filter(Boolean).join("\n");
+}
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// =========================================================================
+
+// =========================================================================
+// INDEXEDDB OFFLINE PROOF & PHOTO QUEUE (Full photo + form storage)
+// =========================================================================
+const IDB_NAME = "psp_offline_db_v1";
+const IDB_STORE = "proof_queue";
+
+function openOfflineDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE, { keyPath: "queueId" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGetAllQueue() {
+  try {
+    const db = await openOfflineDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  } catch { return []; }
+}
+
+async function idbPutQueueItem(item) {
+  const db = await openOfflineDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDeleteQueueItem(queueId) {
+  const db = await openOfflineDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).delete(queueId);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// Live alert tracking (Mirrors EagleOpStore.evaluateLiveAlerts)
+const alertTrack = {
+  initialized: false,
+  pendingQuotes: new Set(),
+  acceptedQuotes: new Set(),
+  awaitingClient: new Set(),
+  rushOpen: new Set(),
+  closed: new Set()
+};
+
+function resetAlertTracking() {
+  alertTrack.initialized = false;
+  alertTrack.pendingQuotes.clear();
+  alertTrack.acceptedQuotes.clear();
+  alertTrack.awaitingClient.clear();
+  alertTrack.rushOpen.clear();
+  alertTrack.closed.clear();
+}
+
+function triggerWebNotification(title, body) {
+  showAlert(`${title}: ${body}`);
+  try {
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body });
+    }
+  } catch {}
+}
+
+function evaluateLiveAlerts(updatedJobs) {
+  const u = state.user;
+  if (!u) return;
+  const curPending = updatedJobs.filter(j => j.status === "PENDING_QUOTE");
+  const curAccepted = updatedJobs.filter(j => j.status === "AWAITING_CLIENT_APPROVAL" && j.clientQuoteAccepted);
+  const curAwaiting = updatedJobs.filter(j => j.status === "AWAITING_CLIENT_APPROVAL" && !j.clientQuoteAccepted);
+  const curRush = updatedJobs.filter(j => j.status === "OPEN" && (j.priority === "RUSH" || j.priority === "SAME_DAY"));
+  const curClosed = updatedJobs.filter(isJobClosed);
+
+  if (!alertTrack.initialized) {
+    curPending.forEach(j => alertTrack.pendingQuotes.add(j.id));
+    curAccepted.forEach(j => alertTrack.acceptedQuotes.add(j.id));
+    curAwaiting.forEach(j => alertTrack.awaitingClient.add(j.id));
+    curRush.forEach(j => alertTrack.rushOpen.add(j.id));
+    curClosed.forEach(j => alertTrack.closed.add(j.id));
+    alertTrack.initialized = true;
+    return;
+  }
+
+  if (u.role === "SERVER") {
+    const nr = curRush.filter(j => !alertTrack.rushOpen.has(j.id));
+    if (nr.length) {
+      const s = nr[0];
+      triggerWebNotification("Priority Dispatch Alert", nr.length === 1 ? `${s.priority} serve posted: ${s.id} • ${s.serviceArea} (${s.payout})` : `${nr.length} new Rush / Same-Day serves posted!`);
+    }
+  } else if (isManagementRole(u.role)) {
+    const nc = curClosed.filter(j => !alertTrack.closed.has(j.id));
+    const np = curPending.filter(j => !alertTrack.pendingQuotes.has(j.id));
+    const na = curAccepted.filter(j => !alertTrack.acceptedQuotes.has(j.id));
+    if (nc.length) triggerWebNotification("Serve Status Update", nc.length === 1 ? `${nc[0].id} (${nc[0].recipientName}) marked ${nc[0].status}` : `${nc.length} jobs recently completed`);
+    else if (na.length) triggerWebNotification("Client Accepted Quote", na.length === 1 ? `${na[0].id} (${na[0].payout}) — Ready to activate!` : `${na.length} client quotes accepted!`);
+    else if (np.length) triggerWebNotification("New Client Quote Request", np.length === 1 ? `${np[0].id} from ${np[0].clientFirmName || 'Law Firm'} (${np[0].serviceArea})` : `${np.length} new quote requests`);
+  } else if (u.role === "CLIENT") {
+    const nc = curClosed.filter(j => !alertTrack.closed.has(j.id));
+    const nq = curAwaiting.filter(j => !alertTrack.awaitingClient.has(j.id));
+    if (nc.length) triggerWebNotification("PROCESS SERVE PRO Update", nc.length === 1 ? `Your serve ${nc[0].id} is now ${nc[0].status}` : `${nc.length} of your serve requests were updated`);
+    else if (nq.length) triggerWebNotification("Service Quote Ready", nq.length === 1 ? `Quote Ready: ${nq[0].id} (${nq[0].payout})` : `${nq.length} service quotes are ready!`);
+  }
+
+  alertTrack.pendingQuotes = new Set(curPending.map(j => j.id));
+  alertTrack.acceptedQuotes = new Set(curAccepted.map(j => j.id));
+  alertTrack.awaitingClient = new Set(curAwaiting.map(j => j.id));
+  alertTrack.rushOpen = new Set(curRush.map(j => j.id));
+  alertTrack.closed = new Set(curClosed.map(j => j.id));
+}
+
+// GLOBAL STATE
+// =========================================================================
+const state = {
+  authScreen: "SIGN_UP",
+  signupRole: "EMPLOYER",
+  signupPlan: "PAY_AS_YOU_GO",
+  user: null,
+  accounts: [],
+  jobs: [],
+  jobEmployerById: {},
+  clientSelectedProviderIds: {},
+  selectedServiceProviders: [],
+  employerAcceptingNewJobs: {},
+  subscriptionInvoices: [],
+  isSuperAdmin: false,
+  platformSettings: {
+    id: 1, platformFeePercent: 5.0, platformFeeCap: 4.0, highValueTierFeePercent: 3.0,
+    growthMonthlyPrice: 47.0, unlimitedMonthlyPrice: 175.0,
+    maintenanceMode: false, globalBannerText: "",
+    squarePaymentUrl: "", paypalPaymentUrl: "", stripePaymentUrl: "", updatedAt: ""
+  },
+  // Navigation & filters
+  empTab: 0, // 0=Dispatch, 1=Servers, 2=Settings, 3=Payouts, 4=Clients, 5=Owner Console
+  empFilter: "OPEN",
+  empSearch: "",
+  empSort: "NEWEST",
+  billingSubTab: 0, // 0=Client Billing, 1=Server Payouts, 2=Company Share
+  payoutPeriod: "WEEKLY",
+  srvTab: 0,
+  srvAreaFilter: "",
+  srvSearch: "",
+  srvSort: "URGENCY",
+  cliTab: 0, // 0=My Serves, 1=Settings, 2=Invoices, 3=Service Providers
+  cliSearch: "",
+  cliSort: "NEWEST",
+  cliProviderSearch: "",
+  cliInvoiceFilter: "UNPAID",
+  ownerEmpSearch: "",
+  ownerEmpFilter: "ALL",
+  ownerSelectedInvId: "",
+  offlineQueue: [],
+  liveTimer: null
+};
+
+// iOS hint
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.navigator.standalone && !window.matchMedia('(display-mode: standalone)').matches) {
+  document.getElementById("iosTip").classList.remove("hidden");
+}
+
+// =========================================================================
+// HELPERS (Exact mirror of Kotlin helpers)
+// =========================================================================
+function fmtCur(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2); }
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function isValidHttpsUrl(raw) {
+  const s = (raw || "").trim();
+  return !s || s.toLowerCase().startsWith("https://");
+}
+function todayFormatted(daysOffset = 0) {
+  const d = new Date(Date.now() + daysOffset * 86400000);
+  return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()}`;
+}
+function nowDateTimeFormatted() {
+  const d = new Date();
+  let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM";
+  h = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+  return `${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}/${d.getFullYear()} ${h}:${String(d.getMinutes()).padStart(2,"0")} ${ap}`;
+}
+function currentBillingMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+}
+function parseDateLoose(raw) {
+  const s = (raw || "").trim().split(" ")[0];
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) { const d = new Date(s + "T00:00:00"); return isNaN(d) ? null : d; }
+  const parts = s.split(/[\/\-]/);
+  if (parts.length === 3) {
+    const m = parseInt(parts[0],10), dd = parseInt(parts[1],10), y = parseInt(parts[2],10);
+    if (y > 2000 && m >= 1 && m <= 12 && dd >= 1 && dd <= 31) return new Date(y, m - 1, dd);
+  }
+  return null;
+}
+function isJobClosed(j) { return j.status === "SERVED" || j.status === "UNSERVED"; }
+function isManagementRole(r) { return r === "EMPLOYER" || r === "CO_OWNER" || r === "MANAGER"; }
+function canManageTeam(r) { return r === "EMPLOYER" || r === "CO_OWNER"; }
+function isOriginalEmployer(a) { return a && a.role === "EMPLOYER" && (!a.ownerId || a.ownerId === a.id); }
+function isDevOwnerEmail(e) { return DEV_OWNER_EMAILS.has((e || "").trim().toLowerCase()); }
+function isAgencyFreeTesting(acct) {
+  if (!acct) return false;
+  if (acct.role === "CLIENT" || acct.role === "SERVER") return true;
+  const rootId = acct.ownerId || acct.id;
+  const root = state.accounts.find(a => a.id === rootId) || acct;
+  return !!(root.isFreeTesting || acct.isFreeTesting);
+}
+function isAgencyFlatTier(acct) {
+  if (!acct) return false;
+  const rootId = acct.ownerId || acct.id;
+  const root = state.accounts.find(a => a.id === rootId) || acct;
+  const t = (root.subscriptionTier || "").toUpperCase();
+  return t === "GROWTH" || t === "UNLIMITED";
+}
+function calculatePlatformFee(gross, settings, isFlatTier = false, isFree = false) {
+  if (isFree || gross <= 0) return 0;
+  if (gross >= HIGH_VALUE_JOB_THRESHOLD) {
+    const rate = isFlatTier ? settings.highValueTierFeePercent : settings.platformFeePercent;
+    return rate <= 0 ? 0 : Math.round(gross * (rate / 100) * 100) / 100;
+  }
+  if (isFlatTier || settings.platformFeePercent <= 0) return 0;
+  const raw = gross * (settings.platformFeePercent / 100);
+  const fee = settings.platformFeeCap > 0 ? Math.min(raw, settings.platformFeeCap) : raw;
+  return Math.round(fee * 100) / 100;
+}
+function calculateGrowthServeFee(serveNum, gross, settings, isFree = false) {
+  if (isFree || gross <= 0) return 0;
+  if (gross >= HIGH_VALUE_JOB_THRESHOLD) return calculatePlatformFee(gross, settings, true, false);
+  if (serveNum <= GROWTH_MONTHLY_SERVE_LIMIT) return 0;
+  return calculatePlatformFee(gross, settings, false, false);
+}
+function resolvePlanLabel(acct, settings, isFree) {
+  if (isFree) return "FREE ACCESS (Testing Waiver — $0.00/mo & $0.00/job)";
+  const t = (acct.subscriptionTier || "PAY_AS_YOU_GO").toUpperCase();
+  if (t === "GROWTH") return `Growth Plan ($${Math.round(settings.growthMonthlyPrice)}/mo • Up to 75 serves/mo, then PAYG <$1,000 • ${fmtCur(settings.highValueTierFeePercent)}% on ≥$1,000 jobs)`;
+  if (t === "UNLIMITED") return `Unlimited Plan ($${Math.round(settings.unlimitedMonthlyPrice)}/mo • $0.00/job <$1,000 • ${fmtCur(settings.highValueTierFeePercent)}% on ≥$1,000 jobs)`;
+  return `Pay-As-You-Go ($0/mo • ${fmtCur(settings.platformFeePercent)}%/job up to $${fmtCur(settings.platformFeeCap)} cap <$1,000; ${fmtCur(settings.platformFeePercent)}% flat at $1,000+)`;
+}
+function jobPayoutAmt(j) { return parseFloat(String(j.payout || "0").replace(/[$,]/g, "")) || 0; }
+function jobBillableAmt(j) {
+  const last = j.attempts && j.attempts.length ? j.attempts[j.attempts.length - 1] : null;
+  const tf = last && last.proofForm ? parseFloat(String(last.proofForm.totalFee || "0").replace(/[$,]/g, "")) : 0;
+  return tf > 0 ? tf : jobPayoutAmt(j);
+}
+function computeSplit(job, mode, val) {
+  const base = Math.max(0, jobPayoutAmt(job));
+  const srv = mode === "FLAT" ? Math.min(Math.max(0, val), base) : base * (Math.min(100, Math.max(0, val)) / 100);
+  return { srv, co: Math.max(0, base - srv) };
+}
+function decodePackets(rawUrl, fallbackName = "") {
+  const t = (rawUrl || "").trim();
+  if (!t) return [];
+  if (t.startsWith(PACKET_LIST_PREFIX)) {
+    try { return JSON.parse(t.slice(PACKET_LIST_PREFIX.length)).filter(p => p.url); } catch { return []; }
+  }
+  return [{ name: fallbackName || "Court Document", url: t }];
+}
+function encodePackets(list) {
+  const clean = list.filter(x => x.url && x.url.trim());
+  if (!clean.length) return "";
+  return PACKET_LIST_PREFIX + JSON.stringify(clean);
+}
+function parseProviderIds(raw) {
+  const t = (raw || "").trim();
+  if (!t) return [];
+  if (t.startsWith("[")) { try { return JSON.parse(t).filter(Boolean); } catch { return []; } }
+  return t.split(",").map(s => s.trim()).filter(Boolean);
+}
+function classifyTimeWindow(dt) {
+  const u = (dt || "").toUpperCase();
+  const part = u.split(" ")[1] || "";
+  const hr = parseInt(part.split(":")[0], 10);
+  if (isNaN(hr)) return "Attempt Window";
+  let h24 = hr;
+  if (u.includes("PM") && hr >= 1 && hr <= 11) h24 = hr + 12;
+  if (u.includes("AM") && hr === 12) h24 = 0;
+  if (h24 >= 6 && h24 <= 11) return "Morning (6 AM - 12 PM)";
+  if (h24 >= 12 && h24 <= 16) return "Afternoon (12 PM - 5 PM)";
+  return "Evening / Off-Hours (5 PM+)";
+}
+function computeUrgency(job) {
+  if (isJobClosed(job)) return null;
+  const d = parseDateLoose(job.deadline);
+  if (!d) return null;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const days = Math.round((d - now) / 86400000);
+  if (days < 0) return { label: `OVERDUE (${-days}d)`, cls: "red" };
+  if (days === 0) return { label: "DUE TODAY", cls: "red" };
+  if (days <= 2) return { label: `Due in ${days}d`, cls: "" };
+  return null;
+}
+function matchesSearch(j, q) {
+  const s = (q || "").trim().toLowerCase();
+  if (!s) return true;
+  return [j.id, j.caseNumber, j.jobTitle, j.recipientName, j.streetAddress, j.serviceArea, j.alternateAddress, j.clientFirmName, j.clientMatterRef, j.claimedByServerName]
+    .some(v => (v || "").toLowerCase().includes(s));
+}
+function sortJobs(list, opt) {
+  const arr = [...list];
+  const pRank = p => p === "SAME_DAY" ? 0 : (p === "RUSH" ? 1 : 2);
+  const idNum = id => parseInt(String(id).replace("EO-", ""), 10) || 0;
+  const dTime = raw => { const d = parseDateLoose(raw); return d ? d.getTime() : 9e15; };
+  if (opt === "URGENCY") arr.sort((a,b) => pRank(a.priority) - pRank(b.priority) || dTime(a.deadline) - dTime(b.deadline) || idNum(b.id) - idNum(a.id));
+  else if (opt === "DEADLINE") arr.sort((a,b) => dTime(a.deadline) - dTime(b.deadline) || pRank(a.priority) - pRank(b.priority));
+  else if (opt === "PAYOUT") arr.sort((a,b) => jobPayoutAmt(b) - jobPayoutAmt(a));
+  else arr.sort((a,b) => idNum(b.id) - idNum(a.id));
+  return arr;
+}
+function jobRefDate(j) {
+  const last = j.attempts && j.attempts.length ? j.attempts[j.attempts.length - 1] : null;
+  return parseDateLoose(last?.proofForm?.dateTimeOfService) || parseDateLoose(j.deadline) || new Date();
+}
+function isWithinPeriod(j, period) {
+  const daysMap = { WEEKLY: 7, BI_WEEKLY: 14, MONTHLY: 30, YEARLY: 365 };
+  const diff = (Date.now() - jobRefDate(j).getTime()) / 86400000;
+  return diff <= (daysMap[period] || 30);
+}
+function buildWeeklyGroups(closedJobs) {
+  const map = {};
+  closedJobs.forEach(j => {
+    const d = jobRefDate(j);
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    const key = start.toISOString().slice(0, 10);
+    const fmt = x => `${String(x.getMonth()+1).padStart(2,"0")}/${String(x.getDate()).padStart(2,"0")}/${x.getFullYear()}`;
+    if (!map[key]) map[key] = { weekKey: key, dateRangeText: `${fmt(start)} - ${fmt(end)}`, jobs: [] };
+    map[key].jobs.push(j);
+  });
+  return Object.values(map).sort((a,b) => b.weekKey.localeCompare(a.weekKey));
+}
+function formatInvNum(job) {
+  const d = parseDateLoose(job.deadline);
+  const yr = d ? d.getFullYear() : new Date().getFullYear();
+  const digits = String(job.id).replace(/\D/g, "").padStart(3, "0");
+  return `INV-${yr}-${digits}`;
+}
+function extractInvPayLinks(job) {
+  const entry = [...(job.auditLog || [])].reverse().find(e => (e.action || "").toLowerCase().includes("payment links:"));
+  if (!entry) return [];
+  const res = [];
+  const re = /(Square|PayPal|Stripe):\s*(https:\/\/\S+)/g;
+  let m; while ((m = re.exec(entry.action)) !== null) res.push([m[1], m[2]]);
+  return res;
+}
+function appendAudit(existing, actorName, action) {
+  return JSON.stringify([...(existing || []), { timestampUtc: new Date().toISOString(), actorName, action }]);
+}
+function mapsUrl(addr) { return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`; }
+function multiRouteUrl(jobs) {
+  if (jobs.length < 2) return null;
+  const stops = sortJobs(jobs, "URGENCY").map(j => `${j.streetAddress}, ${j.serviceArea}`);
+  const dest = encodeURIComponent(stops[stops.length - 1]);
+  const wp = stops.slice(0, -1).map(s => encodeURIComponent(s)).join("%7C");
+  return `https://www.google.com/maps/dir/?api=1&destination=${dest}&waypoints=${wp}`;
+}
+function downloadTextPdf(filename, text) {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    doc.setFont("courier", "normal"); doc.setFontSize(10);
+    const lines = doc.splitTextToSize(text, 530);
+    let y = 44;
+    lines.forEach(line => {
+      if (y > 750) { doc.addPage(); y = 44; }
+      doc.text(line, 40, y); y += 13;
+    });
+    doc.save(filename);
+    return true;
+  } catch (e) {
+    showErr("PDF error: " + e.message); return false;
+  }
+}
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// =========================================================================
+// BANNERS & MODALS
+// =========================================================================
+function showErr(msg) {
+  document.getElementById("globalErrText").textContent = msg;
+  document.getElementById("globalErrBanner").classList.remove("hidden");
+}
+function clearBannerError() { document.getElementById("globalErrBanner").classList.add("hidden"); }
+function showOk(msg) {
+  document.getElementById("globalOkText").textContent = msg;
+  document.getElementById("globalOkBanner").classList.remove("hidden");
+  setTimeout(() => document.getElementById("globalOkBanner").classList.add("hidden"), 5000);
+}
+function showAlert(msg) {
+  document.getElementById("liveAlertText").textContent = msg;
+  document.getElementById("liveAlertBanner").classList.remove("hidden");
+}
+function clearLiveAlert() { document.getElementById("liveAlertBanner").classList.add("hidden"); }
+function openModal(html) {
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalBg").classList.remove("hidden");
+}
+function closeModal() {
+  document.getElementById("modalBg").classList.add("hidden");
+  document.getElementById("modalBody").innerHTML = "";
+}
+
+// =========================================================================
+// AUTH SCREENS
+// =========================================================================
+function switchAuthScreen(scr) {
+  state.authScreen = scr;
+  clearBannerError();
+  document.getElementById("signupScreen").classList.toggle("hidden", scr !== "SIGN_UP");
+  document.getElementById("loginScreen").classList.toggle("hidden", scr !== "LOGIN");
+}
+function setSignupRole(role) {
+  state.signupRole = role;
+  const isEmp = role === "EMPLOYER";
+  document.getElementById("suRoleEmp").classList.toggle("active", isEmp);
+  document.getElementById("suRoleCli").classList.toggle("active", !isEmp);
+  document.getElementById("suHeading").textContent = isEmp ? "Employer Registration" : "Client Portal Registration";
+  document.getElementById("suDesc").textContent = isEmp
+    ? "Register your process serving agency. We'll email you a confirmation summary with your phone number and verification link."
+    : "Register as a Law Firm or Client to request quotes, track serves, and pay invoices.";
+  document.getElementById("suCompanyLabel").textContent = isEmp ? "Company / Process Agency Name *" : "Company / Law Firm Name (Optional)";
+  document.getElementById("suEmailLabel").textContent = isEmp ? "Work Email Address *" : "Email Address *";
+  document.getElementById("suPlanBlock").classList.toggle("hidden", !isEmp);
+  renderSignupPlans();
+}
+function renderSignupPlans() {
+  const s = state.platformSettings;
+  const opts = [
+    ["PAY_AS_YOU_GO", "Pay-As-You-Go • $0/mo", `${fmtCur(s.platformFeePercent)}% per serve (capped at $${fmtCur(s.platformFeeCap)}/job under $1,000; ${fmtCur(s.platformFeePercent)}% flat at $1,000+)`],
+    ["GROWTH", `Growth Plan • $${fmtCur(s.growthMonthlyPrice)}/mo`, `Up to 75 serves/mo included ($0/job up to 75, then PAYG <$1,000 • ${fmtCur(s.highValueTierFeePercent)}% on jobs ≥$1,000)`],
+    ["UNLIMITED", `Unlimited Plan • $${fmtCur(s.unlimitedMonthlyPrice)}/mo`, `Unlimited serves, team & clients • $0.00/job <$1,000 • ${fmtCur(s.highValueTierFeePercent)}% on jobs ≥$1,000`]
+  ];
+  document.getElementById("suPlanOptions").innerHTML = opts.map(([key, title, desc]) => `
+    <div class="plan-opt ${state.signupPlan === key ? 'selected' : ''}" onclick="state.signupPlan='${key}';renderSignupPlans()">
+      <div class="between">
+        <strong style="font-size:13.5px;color:${state.signupPlan===key?'var(--orange-bright)':'var(--white)'};">${title}</strong>
+        ${state.signupPlan === key ? '<span class="green" style="font-size:12px;font-weight:800;">Selected ✓</span>' : ''}
+      </div>
+      <div class="muted" style="margin-top:2px;">${desc}</div>
+    </div>
+  `).join("");
+}
+function updateSignupBtn() {
+  document.getElementById("suSubmitBtn").disabled = !document.getElementById("suAgree").checked;
+}
+
+async function handleSignup(e) {
+  e.preventDefault(); clearBannerError();
+  const isEmp = state.signupRole === "EMPLOYER";
+  const fullName = document.getElementById("suName").value.trim();
+  const companyName = document.getElementById("suCompany").value.trim();
+  const pass = document.getElementById("suPass").value;
+  const pass2 = document.getElementById("suPass2").value;
+  const email = document.getElementById("suEmail").value.trim();
+  const phone = document.getElementById("suPhone").value.trim();
+  if (isEmp && !companyName) return showErr("Company / Process Agency Name is required for Employer registration.");
+  if (pass.length < 6) return showErr("Password must be at least 6 characters.");
+  if (pass !== pass2) return showErr("Passwords do not match.");
+  if (phone.replace(/\D/g, "").length < 10) return showErr("Please enter a valid 10-digit phone number.");
+  if (!document.getElementById("suAgree").checked) return showErr("You must agree to the Terms of Service and Privacy Policy.");
+
+  const btn = document.getElementById("suSubmitBtn");
+  btn.disabled = true; btn.textContent = "Sending Verification Email...";
+  const { error } = await sb.auth.signUp({
+    email, password: pass,
+    options: {
+      data: {
+        full_name: fullName, company_name: companyName, display_username: fullName,
+        email, phone_number: phone,
+        assigned_area: isEmp ? "All Areas" : "Client Portal",
+        role: isEmp ? "EMPLOYER" : "CLIENT",
+        subscription_tier: isEmp ? state.signupPlan : "PAY_AS_YOU_GO",
+        terms_accepted_at: new Date().toISOString(),
+        terms_version: CURRENT_TERMS_VERSION
+      }
+    }
+  });
+  btn.disabled = false; btn.textContent = "Create Account & Verify Email";
+  if (error) return showErr(error.message);
+  await sb.auth.signOut();
+  showOk(`Verification email sent to ${email}! Confirm your email via the link, then sign in.`);
+  switchAuthScreen("LOGIN");
+}
+
+async function handleLogin(e) {
+  e.preventDefault(); clearBannerError();
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPass").value;
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true; btn.textContent = "Signing In...";
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = "Sign In";
+  if (error) {
+    if ((error.message || "").toLowerCase().includes("confirm")) {
+      document.getElementById("resendVerifyBlock").classList.remove("hidden");
+    }
+    return showErr(error.message);
+  }
+  await onAuthenticated(data.user);
+}
+
+async function sendPasswordResetCode() {
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email.includes("@")) return showErr("Enter your account email address above first.");
+  const { error } = await sb.auth.resetPasswordForEmail(email);
+  if (error) return showErr(error.message);
+  document.getElementById("resetCodeTitle").textContent = "Enter Reset Code for " + email;
+  document.getElementById("resetCodeBlock").classList.remove("hidden");
+  showOk("Reset code sent to " + email + "!");
+}
+
+async function verifyResetCode() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const token = document.getElementById("resetCodeInput").value.trim();
+  const p1 = document.getElementById("resetNewPass").value.trim();
+  const p2 = document.getElementById("resetNewPass2").value.trim();
+  if (!token || p1.length < 6 || p1 !== p2) return showErr("Enter the reset code and matching 6+ char passwords.");
+  const { error: vErr } = await sb.auth.verifyOtp({ email, token, type: "recovery" });
+  if (vErr) return showErr(vErr.message);
+  const { error: uErr } = await sb.auth.updateUser({ password: p1 });
+  if (uErr) return showErr(uErr.message);
+  document.getElementById("resetCodeBlock").classList.add("hidden");
+  showOk("Password reset! You can now sign in with your new password.");
+}
+
+async function resendVerification() {
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email.includes("@")) return showErr("Enter your email address above first.");
+  const { error } = await sb.auth.resend({ type: "signup", email });
+  if (error) return showErr(error.message);
+  showOk("Verification link re-sent to " + email + "!");
+}
+
+async function syncPlatformSettingsAndRole(userId, email) {
+  let superFlag = isDevOwnerEmail(email);
+  try {
+    const { data } = await sb.from("platform_settings").select("*").eq("id", 1).single();
+    if (data) {
+      state.platformSettings = {
+        id: data.id || 1,
+        platformFeePercent: Number(data.platform_fee_percent ?? 5.0),
+        platformFeeCap: Number(data.platform_fee_cap ?? 4.0),
+        highValueTierFeePercent: Number(data.high_value_tier_fee_percent ?? 3.0),
+        growthMonthlyPrice: Number(data.growth_monthly_price ?? 47.0),
+        unlimitedMonthlyPrice: Number(data.unlimited_monthly_price ?? 175.0),
+        maintenanceMode: !!data.maintenance_mode,
+        globalBannerText: data.global_banner_text || "",
+        squarePaymentUrl: data.square_payment_url || "",
+        paypalPaymentUrl: data.paypal_payment_url || "",
+        stripePaymentUrl: data.stripe_payment_url || "",
+        updatedAt: data.updated_at || ""
+      };
+    }
+  } catch {}
+  if (userId) {
+    try {
+      const { data: roleRow } = await sb.from("user_roles").select("*").eq("user_id", userId).maybeSingle();
+      if (roleRow && String(roleRow.role).toLowerCase() === "super_admin") superFlag = true;
+    } catch {}
+  }
+  state.isSuperAdmin = superFlag;
+  renderGlobalBanners();
+  return superFlag;
+}
+
+function renderGlobalBanners() {
+  document.getElementById("maintBanner").classList.toggle("hidden", !state.platformSettings.maintenanceMode);
+  const gb = document.getElementById("globalMsgBanner");
+  if (state.platformSettings.globalBannerText) {
+    gb.textContent = state.platformSettings.globalBannerText;
+    gb.classList.remove("hidden");
+  } else {
+    gb.classList.add("hidden");
+  }
+}
+
+function mapProfileRow(p, isSelfSuper = false) {
+  const role = (p.role || "SERVER").toUpperCase();
+  const displayLabel = p.company_name && role !== "SERVER" ? `${p.full_name} (${p.company_name})` : (p.full_name || "User");
+  return {
+    id: p.id, fullName: displayLabel, rawFullName: p.full_name || "", companyName: p.company_name || "",
+    username: (p.email || p.id.slice(0,8)).trim(), role,
+    email: (p.email || "").trim(), phoneNumber: p.phone_number || "",
+    assignedArea: p.assigned_area || "", ownerId: p.owner_id || null,
+    selectedEmployerId: p.selected_employer_id || "",
+    isActive: p.is_active !== false, isSuperAdmin: isSelfSuper,
+    isFreeTesting: !!p.is_free_testing,
+    subscriptionTier: (p.subscription_tier || "PAY_AS_YOU_GO").toUpperCase(),
+    agencyAddress: p.agency_address || "", licenseNumber: p.license_number || "",
+    defaultPaymentTerms: p.default_payment_terms || "Net 15",
+    serverPayMode: (p.server_pay_mode || "PERCENT").toUpperCase(),
+    serverPayValue: Number(p.server_pay_value ?? 100.0),
+    squarePaymentUrl: p.square_payment_url || "",
+    paypalPaymentUrl: p.paypal_payment_url || "",
+    stripePaymentUrl: p.stripe_payment_url || "",
+    termsAcceptedAt: p.terms_accepted_at || "",
+    termsVersion: p.terms_version || "",
+    acceptingNewJobs: p.accepting_new_jobs !== false
+  };
+}
+
+async function onAuthenticated(authUser) {
+  const { data: profile, error } = await sb.from("profiles").select("*").eq("id", authUser.id).single();
+  if (error || !profile) return showErr("Could not load profile.");
+  if (profile.is_active === false) { await sb.auth.signOut(); return showErr("This account has been deactivated."); }
+
+  const meta = authUser.user_metadata || {};
+  const resolvedEmail = (authUser.email || profile.email || "").trim();
+  const resolvedTermsAt = profile.terms_accepted_at || meta.terms_accepted_at || "";
+  const resolvedTermsVer = profile.terms_version || meta.terms_version || "";
+  if ((resolvedTermsAt && !profile.terms_accepted_at) || (resolvedEmail && !profile.email)) {
+    await sb.from("profiles").update({
+      email: resolvedEmail,
+      terms_accepted_at: resolvedTermsAt,
+      terms_version: resolvedTermsVer
+    }).eq("id", authUser.id);
+    profile.terms_accepted_at = resolvedTermsAt;
+    profile.terms_version = resolvedTermsVer;
+    profile.email = resolvedEmail;
+  }
+
+  const ownerFlag = await syncPlatformSettingsAndRole(profile.id, resolvedEmail);
+  state.user = mapProfileRow(profile, ownerFlag);
+  state.srvAreaFilter = state.user.assignedArea;
+  state.clientSelectedProviderIds[state.user.id] = parseProviderIds(state.user.selectedEmployerId);
+
+  document.getElementById("authView").classList.add("hidden");
+
+  if (!state.user.termsAcceptedAt || state.user.termsVersion !== CURRENT_TERMS_VERSION) {
+    document.getElementById("termsGateDesc").textContent =
+      `Welcome, ${state.user.fullName}. Before accessing PROCESS SERVE PRO, please review and agree to our Terms of Service and Privacy Policy (v${CURRENT_TERMS_VERSION}).`;
+    document.getElementById("termsGateView").classList.remove("hidden");
+    document.getElementById("topbar").classList.add("hidden");
+    document.getElementById("appView").classList.add("hidden");
+    return;
+  }
+
+  document.getElementById("termsGateView").classList.add("hidden");
+  document.getElementById("topbar").classList.remove("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  const roleTitle = { EMPLOYER:"Employer (Owner)", CO_OWNER:"Co-Owner", MANAGER:"Manager", SERVER:`Process Server (${state.user.assignedArea})`, CLIENT:"Client Portal" }[state.user.role] || state.user.role;
+  document.getElementById("userSubtitle").textContent = `${state.user.fullName} • ${roleTitle}`;
+
+  resetAlertTracking();
+  if ('Notification' in window && Notification.permission === 'default') { Notification.requestPermission().catch(()=>{}); }
+  state.offlineQueue = await idbGetAllQueue();
+  await refreshData();
+  flushOfflineQueue(true);
+  if (state.liveTimer) clearInterval(state.liveTimer);
+  state.liveTimer = setInterval(() => { if (state.user) refreshData(true); }, 10000);
+}
+
+async function acceptTermsGate() {
+  const nowIso = new Date().toISOString();
+  const { error } = await sb.from("profiles").update({
+    terms_accepted_at: nowIso, terms_version: CURRENT_TERMS_VERSION
+  }).eq("id", state.user.id);
+  if (error) return showErr(error.message);
+  const { data: { user } } = await sb.auth.getUser();
+  if (user) await onAuthenticated(user);
+}
+
+async function signOut() {
+  if (state.liveTimer) clearInterval(state.liveTimer);
+  await sb.auth.signOut();
+  state.user = null; state.jobs = []; state.accounts = []; state.isSuperAdmin = false;
+  document.getElementById("topbar").classList.add("hidden");
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("termsGateView").classList.add("hidden");
+  document.getElementById("fabBtn").classList.add("hidden");
+  document.getElementById("authView").classList.remove("hidden");
+  switchAuthScreen("LOGIN");
+}
+
+// =========================================================================
+// DATA SYNC (Mirrors EagleOpStore.refreshData)
+// =========================================================================
+async function manualRefresh() {
+  await flushOfflineQueue(false);
+  await refreshData(false);
+  showOk("Synced with Supabase!");
+}
+
+async function refreshData(silent = false) {
+  if (!state.user) return;
+  try {
+    const [{ data: jobRows }, { data: attRows }] = await Promise.all([
+      sb.from("process_jobs").select("*"),
+      sb.from("service_attempts").select("*")
+    ]);
+
+    const attByJob = {};
+    (attRows || []).forEach(a => {
+      if (!attByJob[a.job_id]) attByJob[a.job_id] = [];
+      attByJob[a.job_id].push(a);
+    });
+
+    state.jobEmployerById = {};
+    state.jobs = (jobRows || []).map(r => {
+      state.jobEmployerById[r.id] = r.employer_id;
+      const logs = (attByJob[r.id] || []).sort((a,b) => a.attempt_number - b.attempt_number).map(a => {
+        let pf = {};
+        try { pf = JSON.parse(a.proof_form_json || "{}"); } catch {}
+        pf.gpsLatitude = pf.gpsLatitude ?? a.latitude;
+        pf.gpsLongitude = pf.gpsLongitude ?? a.longitude;
+        pf.gpsAccuracyMeters = pf.gpsAccuracyMeters ?? a.gps_accuracy_meters;
+        pf.gpsTimestamp = pf.gpsTimestamp || a.gps_captured_at || "";
+        return {
+          attemptNumber: a.attempt_number, outcome: a.outcome, photoLabel: a.photo_url || "",
+          notes: a.field_notes || "", timestamp: `Attempt #${a.attempt_number} • ${pf.dateTimeOfService || ""}`,
+          proofForm: pf
+        };
+      });
+      let audit = [];
+      try { audit = JSON.parse(r.audit_log_json || "[]"); } catch {}
+      const quoteAccepted = audit.some(e => (e.action || "").toLowerCase().includes("client accepted quote"));
+      return {
+        id: r.id, employerId: r.employer_id, caseNumber: r.case_number, jobTitle: r.job_title,
+        recipientName: r.recipient_name, streetAddress: r.street_address, serviceArea: r.service_area,
+        serviceState: r.service_state || "", attachments: r.attachments || "", payout: r.payout || "$0.00",
+        priority: r.priority || "ROUTINE", deadline: r.deadline || "", instructions: r.instructions || "",
+        recipientPhysicalNotes: r.recipient_physical_notes || "", alternateAddress: r.alternate_address || "",
+        serviceDocumentUrl: r.service_document_url || "", serviceDocumentName: r.service_document_name || "",
+        clientFirmName: r.client_firm_name || "", clientEmail: r.client_email || "",
+        clientMatterRef: r.client_matter_ref || "", clientUserId: r.client_user_id || null,
+        clientQuoteAccepted: quoteAccepted, status: r.status || "OPEN",
+        claimedByServerId: r.claimed_by_server_id || null, claimedByServerName: r.claimed_by_server_name || null,
+        maxAttempts: r.max_attempts ?? 3, isPaid: !!r.is_paid, paidAt: r.paid_at || "",
+        isInvoiced: !!r.is_invoiced, invoicedAt: r.invoiced_at || "",
+        auditLog: audit, attempts: logs
+      };
+    });
+
+    evaluateLiveAlerts(state.jobs);
+    state.offlineQueue = await idbGetAllQueue();
+    if (isManagementRole(state.user.role) || state.user.role === "CLIENT" || state.isSuperAdmin) {
+      let query = sb.from("profiles").select("*");
+      if (state.user.role === "CLIENT" && !state.isSuperAdmin) query = query.eq("role", "EMPLOYER");
+      const { data: profRows } = await query;
+      const mapped = (profRows || []).map(p => {
+        state.employerAcceptingNewJobs[p.id] = p.accepting_new_jobs !== false;
+        const pids = parseProviderIds(p.selected_employer_id);
+        if (pids.length) state.clientSelectedProviderIds[p.id] = pids;
+        return mapProfileRow(p, p.id === state.user.id ? state.isSuperAdmin : false);
+      });
+      state.accounts = mapped;
+      const freshSelf = mapped.find(a => a.id === state.user.id);
+      if (freshSelf) state.user = { ...freshSelf, isSuperAdmin: state.isSuperAdmin };
+
+      if (state.user.role === "CLIENT") {
+        const chosenIds = state.clientSelectedProviderIds[state.user.id] || [];
+        state.selectedServiceProviders = mapped.filter(a => a.role === "EMPLOYER" && a.isActive && chosenIds.includes(a.id));
+      }
+      if (state.isSuperAdmin || isOriginalEmployer(state.user)) {
+        await loadSubInvoices();
+      }
+    }
+    renderApp();
+  } catch (e) {
+    if (!silent) showErr("Sync error: " + e.message);
+  }
+}
+
+async function loadSubInvoices() {
+  try {
+    const { data } = await sb.from("agency_subscription_invoices").select("*");
+    if (data) {
+      state.subscriptionInvoices = data.map(r => ({
+        id: r.id, invoiceNumber: r.invoice_number, billingCycleKey: r.billing_cycle_key || "",
+        employerId: r.employer_id, employerName: r.employer_name, agencyName: r.agency_name,
+        employerEmail: r.employer_email || "", employerPhone: r.employer_phone || "",
+        planTier: r.plan_tier, planLabel: r.plan_label, amountDue: Number(r.amount_due || 0),
+        createdAt: r.created_at, dueDate: r.due_date, paymentTerms: r.payment_terms || "Net 15",
+        paymentMethods: JSON.parse(r.payment_methods_json || '["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]'),
+        paymentLinks: JSON.parse(r.payment_links_json || '[]'),
+        paymentInstructions: r.payment_instructions || "", status: r.status || "UNPAID",
+        paidAt: r.paid_at || "", paymentNote: r.payment_note || ""
+      })).sort((a,b) => (b.billingCycleKey || "").localeCompare(a.billingCycleKey || ""));
+      if (!state.ownerSelectedInvId && state.subscriptionInvoices.length) {
+        state.ownerSelectedInvId = state.subscriptionInvoices[0].id;
+      }
+    }
+  } catch {}
+}
+
+// =========================================================================
+// MAIN RENDER ROUTER
+// =========================================================================
+function renderApp() {
+  if (!state.user) return;
+  const role = state.user.role;
+  const fab = document.getElementById("fabBtn");
+  fab.classList.add("hidden");
+
+  if (isManagementRole(role)) {
+    renderEmployerTabs();
+    renderEmployerContent();
+    if (state.empTab === 0) { fab.textContent = "+ Post New Job"; fab.classList.remove("hidden"); }
+    else if (state.empTab === 1 && canManageTeam(role)) { fab.textContent = "+ Create Server Account"; fab.classList.remove("hidden"); }
+    else if (state.empTab === 4 && canManageTeam(role)) { fab.textContent = "+ Create Client Portal"; fab.classList.remove("hidden"); }
+  } else if (role === "SERVER") {
+    renderServerDashboard();
+  } else if (role === "CLIENT") {
+    renderClientDashboard();
+    if (state.cliTab === 0) { fab.textContent = "+ Request Service Quote"; fab.classList.remove("hidden"); }
+  }
+}
+
+function handleFabClick() {
+  const role = state.user.role;
+  if (isManagementRole(role)) {
+    if (state.empTab === 0) openJobFormModal(null, false);
+    else if (state.empTab === 1) openCreateTeamModal("SERVER");
+    else if (state.empTab === 4) openCreateTeamModal("CLIENT");
+  } else if (role === "CLIENT") {
+    if (!state.selectedServiceProviders.length) {
+      openModal(`
+        <h2>No Service Provider Chosen</h2>
+        <p class="muted" style="margin:8px 0 14px;">Choose one or more agencies in the Service Providers tab first before requesting a quote.</p>
+        <div class="row">
+          <button class="btn" onclick="closeModal();state.cliTab=3;renderApp()">Go to Service Providers</button>
+          <button class="btn-outline" onclick="closeModal()">Cancel</button>
+        </div>
+      `);
+    } else {
+      openJobFormModal(null, true);
+    }
+  }
+}
+
+// =========================================================================
+// EMPLOYER DASHBOARD (All 6 Tabs)
+// =========================================================================
+function renderEmployerTabs() {
+  const canTeam = canManageTeam(state.user.role);
+  const openCnt = state.jobs.filter(j => j.status === "OPEN").length;
+  const srvCnt = state.accounts.filter(a => a.role === "SERVER").length;
+  const cliCnt = state.accounts.filter(a => a.role === "CLIENT").length;
+  const tabs = [[0, `Dispatch Jobs (${openCnt})`]];
+  if (canTeam) {
+    tabs.push([1, `Process Servers (${srvCnt})`]);
+    tabs.push([4, `Clients (${cliCnt})`]);
+    tabs.push([3, "Payouts & Billing"]);
+  }
+  tabs.push([2, "Settings"]);
+  if (state.isSuperAdmin || state.user.isSuperAdmin || isDevOwnerEmail(state.user.email)) {
+    tabs.push([5, "Owner Console"]);
+  }
+  document.getElementById("mainTabs").innerHTML = tabs.map(([id, lbl]) =>
+    `<button class="chip ${state.empTab === id ? 'active' : ''}" onclick="state.empTab=${id};renderApp()">${lbl}</button>`
+  ).join("");
+}
+
+function renderEmployerContent() {
+  const el = document.getElementById("tabContent");
+  if (state.empTab === 0) return renderEmployerDispatch(el);
+  if (state.empTab === 1) return renderTeamList(el, "SERVER");
+  if (state.empTab === 4) return renderTeamList(el, "CLIENT");
+  if (state.empTab === 3) return renderPayoutsBilling(el);
+  if (state.empTab === 2) return renderEmployerSettings(el);
+  if (state.empTab === 5) return renderOwnerConsole(el);
+}
+
+function renderSearchSortBar(q, sortOpt, onQ, onSort, placeholder = "Search Case #, ID, Recipient, Firm, or City/State") {
+  return `
+    <div class="row" style="margin-bottom:8px;">
+      <input style="flex:1;" value="${esc(q)}" placeholder="${placeholder}" oninput="${onQ}(this.value)" />
+      ${q ? `<button class="btn-outline" onclick="${onQ}('')">Clear</button>` : ""}
+    </div>
+    <div class="tabs" style="margin-bottom:10px;">
+      <span class="muted" style="align-self:center;font-weight:700;">Sort:</span>
+      ${[["NEWEST","Newest"],["URGENCY","Urgency"],["DEADLINE","Deadline"],["PAYOUT","Payout"]].map(([k,l]) =>
+        `<button class="chip soft ${sortOpt===k?'active':''}" onclick="${onSort}('${k}')">${l}</button>`
+      ).join("")}
+    </div>
+  `;
+}
+
+function renderEmployerDispatch(el) {
+  const openJ = state.jobs.filter(j => j.status === "OPEN");
+  const pendJ = state.jobs.filter(j => j.status === "PENDING_QUOTE");
+  const accJ = state.jobs.filter(j => j.status === "AWAITING_CLIENT_APPROVAL" && j.clientQuoteAccepted);
+  const actJ = state.jobs.filter(j => j.status === "CLAIMED");
+  const closedJ = state.jobs.filter(isJobClosed);
+
+  const filterBar = [
+    ["OPEN", `Open (${openJ.length})`],
+    ["PENDING_QUOTES", `Pending Quotes (${pendJ.length})`],
+    ["ACCEPTED_QUOTES", `Accepted Quotes (${accJ.length})`],
+    ["ACTIVE", `Active (${actJ.length})`],
+    ["DONE", `Closed (${closedJ.length})`]
+  ].map(([k,l]) => `<button class="chip soft ${state.empFilter===k?'active':''}" onclick="state.empFilter='${k}';renderApp()">${l}</button>`).join("");
+
+  let bodyHtml = "";
+  if (state.empFilter === "DONE") {
+    const filtered = sortJobs(closedJ.filter(j => matchesSearch(j, state.empSearch)), state.empSort);
+    const weeks = buildWeeklyGroups(filtered);
+    if (!weeks.length) bodyHtml = `<p class="muted">No closed jobs yet.</p>`;
+    else {
+      bodyHtml = `<div class="orange" style="font-size:13px;font-weight:700;margin-bottom:8px;">Weekly Closed Date Ranges (Tap a week to view &amp; print):</div>` +
+        weeks.map(w => `
+          <div class="card" style="cursor:pointer;" onclick="openClosedWeekModal('${w.weekKey}')">
+            <div class="between">
+              <div><strong>Week: ${w.dateRangeText}</strong></div>
+              <span class="badge">${w.jobs.length} Closed • Open</span>
+            </div>
+          </div>
+        `).join("");
+    }
+  } else {
+    const map = { OPEN: openJ, PENDING_QUOTES: pendJ, ACCEPTED_QUOTES: accJ, ACTIVE: actJ };
+    const list = sortJobs((map[state.empFilter] || openJ).filter(j => matchesSearch(j, state.empSearch)), state.empSort);
+    bodyHtml = list.length ? list.map(j => renderJobCard(j, "EMPLOYER")).join("") : `<p class="muted">No serves in this queue.</p>`;
+  }
+
+  el.innerHTML = `<div class="tabs">${filterBar}</div>` +
+    renderSearchSortBar(state.empSearch, state.empSort, "setEmpSearch", "setEmpSort") + bodyHtml;
+}
+function setEmpSearch(v) { state.empSearch = v; renderEmployerContent(); }
+function setEmpSort(v) { state.empSort = v; renderEmployerContent(); }
+
+function renderJobCard(job, viewMode) {
+  const isEmp = viewMode === "EMPLOYER";
+  const isCli = viewMode === "CLIENT";
+  const canDel = canManageTeam(state.user.role);
+  const finished = isJobClosed(job);
+  const hideCliDownloads = isCli && finished;
+  const badgeCls = job.status === "SERVED" ? "green" : ((job.status === "UNSERVED" || job.status === "DECLINED") ? "red" : "");
+  const statusLbl = (job.status === "AWAITING_CLIENT_APPROVAL" && job.clientQuoteAccepted) ? "Quote Accepted — Ready to Activate" : job.status.replace(/_/g, " ");
+  const urg = computeUrgency(job);
+  const packets = decodePackets(job.serviceDocumentUrl, job.serviceDocumentName);
+  const showPrice = job.status !== "PENDING_QUOTE";
+
+  let attemptsHtml = "";
+  if (job.attempts.length) {
+    attemptsHtml = `<div class="divider"></div><div style="font-size:12.5px;font-weight:800;margin-bottom:6px;">Certificate of Service / Nonservice History:</div>` +
+      job.attempts.map((a, idx) => `
+        <div class="subcard">
+          <div class="between">
+            <strong style="font-size:12px;color:${a.outcome==='SERVED'?'var(--green)':'var(--red)'};">${esc(a.timestamp)} — ${esc(a.outcome)}</strong>
+            <strong class="green" style="font-size:12px;">Fee: $${esc(a.proofForm.totalFee || '0.00')}</strong>
+          </div>
+          <div class="orange" style="font-size:11.5px;margin:3px 0;">Window: ${classifyTimeWindow(a.proofForm.dateTimeOfService)} • GPS: ${a.proofForm.gpsLatitude ? `${Number(a.proofForm.gpsLatitude).toFixed(5)}, ${Number(a.proofForm.gpsLongitude).toFixed(5)}` : 'N/A'}</div>
+          ${(!hideCliDownloads && a.photoLabel && a.photoLabel.startsWith("https://")) ? `<img class="proof-img" src="${esc(a.photoLabel)}" alt="Proof photo" />` : ""}
+          ${a.notes ? `<div class="muted">Field Note: ${esc(a.notes)}</div>` : ""}
+          ${!hideCliDownloads ? `<button class="btn-outline btn-sm" style="margin-top:6px;" onclick="openProofSummaryModal('${job.id}', ${idx})">View / Print Full Proof Form</button>` : ""}
+        </div>
+      `).join("");
+  }
+
+  let actionsHtml = "";
+  if (isEmp) {
+    if (job.status === "PENDING_QUOTE") actionsHtml += `<button class="btn btn-sm" onclick="openSendQuoteModal('${job.id}')">Send Quote</button>`;
+    if (job.status === "AWAITING_CLIENT_APPROVAL" && job.clientQuoteAccepted) actionsHtml += `<button class="btn btn-green btn-sm" onclick="activateAcceptedJob('${job.id}')">Activate Job for Servers</button>`;
+    if (job.status === "OPEN" || job.status === "CLAIMED") actionsHtml += `<button class="btn-outline btn-sm" onclick="openAssignServerModal('${job.id}')">Assign Server (Optional)</button>`;
+    if (job.status === "CLAIMED") actionsHtml += `<button class="btn-outline white btn-sm" onclick="unclaimJob('${job.id}')">Unclaim</button>`;
+    actionsHtml += `<button class="btn-outline btn-sm" onclick="openJobFormModal('${job.id}', false)">Edit Job</button>`;
+    if (canDel) actionsHtml += `<button class="btn-outline red btn-sm" onclick="confirmDeleteJob('${job.id}')">Delete Job</button>`;
+  } else if (viewMode === "SERVER") {
+    if (job.status === "OPEN") actionsHtml += `<button class="btn btn-sm" onclick="claimJob('${job.id}')">Claim Serve</button>`;
+    if (job.status === "CLAIMED") actionsHtml += `<button class="btn btn-green btn-sm" onclick="openProofDialog('${job.id}')">Log Attempt / Submit Proof</button>`;
+  } else if (isCli) {
+    if (job.status === "AWAITING_CLIENT_APPROVAL" && !job.clientQuoteAccepted) {
+      actionsHtml += `<button class="btn btn-green btn-sm" onclick="respondToQuote('${job.id}', true)">Accept Quote (${esc(job.payout)})</button>`;
+      actionsHtml += `<button class="btn-outline red btn-sm" onclick="respondToQuote('${job.id}', false)">Decline</button>`;
+    }
+  }
+
+  return `
+    <div class="card">
+      <div class="between" style="margin-bottom:6px;">
+        <span class="badge ${badgeCls}">${esc(job.id)} • Case ${esc(job.caseNumber)} • ${esc(statusLbl)}</span>
+        <strong class="${showPrice ? 'green' : 'orange'}">${showPrice ? esc(job.payout) : 'Quote Pending'}</strong>
+      </div>
+      ${urg ? `<div style="margin-bottom:6px;"><span class="badge ${urg.cls}">${urg.label}</span></div>` : ""}
+      <h3>${esc(job.jobTitle)}</h3>
+      <div style="font-size:14px;"><strong>Serve To:</strong> ${esc(job.recipientName)}</div>
+      ${job.clientFirmName ? `<div class="orange" style="font-size:12.5px;font-weight:700;">Client Firm: ${esc(job.clientFirmName)}${job.clientMatterRef ? ' • Matter: ' + esc(job.clientMatterRef) : ''}</div>` : ""}
+      <div class="muted">Primary Address: ${esc(job.streetAddress)} (${esc(job.serviceArea)})</div>
+      ${job.alternateAddress ? `<div class="orange" style="font-size:12.5px;">Alt / Work Address: ${esc(job.alternateAddress)}</div>` : ""}
+      ${!isCli ? `
+        <div class="row" style="margin:6px 0;">
+          <a class="btn-outline btn-sm" href="${mapsUrl(job.streetAddress + ', ' + job.serviceArea)}" target="_blank">Navigate to Primary</a>
+          ${job.alternateAddress ? `<a class="btn-outline white btn-sm" href="${mapsUrl(job.alternateAddress + ', ' + job.serviceArea)}" target="_blank">Navigate to Alt</a>` : ""}
+        </div>` : ""}
+      ${job.recipientPhysicalNotes ? `<div style="font-size:12.5px;margin-top:4px;">Skip-Trace: ${esc(job.recipientPhysicalNotes)}</div>` : ""}
+      <div class="muted">Priority: ${esc(job.priority)} • Deadline: ${esc(job.deadline)} • Attempts: ${job.attempts.length} / ${job.maxAttempts ?? 'Unlimited'}</div>
+      ${job.instructions ? `<div class="orange" style="font-size:12.5px;margin-top:3px;">Instructions: ${esc(job.instructions)}</div>` : ""}
+      ${(packets.length && !hideCliDownloads) ? `
+        <div class="row" style="margin-top:6px;">
+          ${packets.map(p => `<a class="btn-outline btn-sm" href="${esc(p.url)}" target="_blank">Open / Print: ${esc(p.name)}</a>`).join("")}
+        </div>` : ""}
+      <div class="between" style="margin-top:6px;">
+        <span class="muted">Server: ${esc(job.claimedByServerName || ('Open Pool (' + job.serviceArea + ')'))}</span>
+        ${(job.attempts.length && !hideCliDownloads) ? `<button class="btn-outline btn-sm" onclick="openDueDiligenceModal('${job.id}')">Due Diligence PDF</button>` : ""}
+      </div>
+      ${attemptsHtml}
+      ${(isEmp && job.auditLog.length) ? `
+        <details style="margin-top:8px;">
+          <summary class="muted" style="cursor:pointer;font-weight:700;">Activity Audit Log (${job.auditLog.length})</summary>
+          <div class="subcard">${job.auditLog.map(e => `<div class="muted">• ${esc(e.timestampUtc)} — ${esc(e.actorName)}: ${esc(e.action)}</div>`).join("")}</div>
+        </details>` : ""}
+      ${actionsHtml ? `<div class="row" style="margin-top:10px;">${actionsHtml}</div>` : ""}
+    </div>
+  `;
+}
+
+function renderTeamList(el, role) {
+  const list = state.accounts.filter(a => a.role === role);
+  if (!list.length) {
+    el.innerHTML = `<p class="muted">No ${role === 'SERVER' ? 'process servers' : 'clients'} found yet.</p>`;
+    return;
+  }
+  el.innerHTML = list.map(a => `
+    <div class="card">
+      <h3>${esc(a.fullName)}</h3>
+      <div class="muted">Email: ${esc(a.email)} ${a.phoneNumber ? '• Phone: ' + esc(a.phoneNumber) : ''} ${role==='SERVER' ? '• Area: ' + esc(a.assignedArea) : ''}</div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-outline ${a.isActive ? 'green' : ''} btn-sm" onclick="toggleAccountActive('${a.id}')">${a.isActive ? 'Active (Disable)' : 'Disabled (Enable)'}</button>
+        <button class="btn-outline red btn-sm" onclick="confirmDeleteAccount('${a.id}')">Deactivate &amp; Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderPayoutsBilling(el) {
+  const closed = state.jobs.filter(isJobClosed);
+  const periodJobs = closed.filter(j => isWithinPeriod(j, state.payoutPeriod));
+  const ytdJobs = closed.filter(j => jobRefDate(j).getFullYear() === new Date().getFullYear());
+  const mode = state.user.serverPayMode || "PERCENT";
+  const val = Number(state.user.serverPayValue ?? 100);
+
+  const sumSrv = arr => arr.reduce((s,j) => s + computeSplit(j, mode, val).srv, 0);
+  const sumCo = arr => arr.reduce((s,j) => s + computeSplit(j, mode, val).co, 0);
+  const sumBill = arr => arr.reduce((s,j) => s + jobBillableAmt(j), 0);
+
+  const subTabs = [
+    [0, `Client Billing (${periodJobs.length})`],
+    [1, "Server Payouts"],
+    [2, "Company Share"]
+  ].map(([k,l]) => `<button class="chip ${state.billingSubTab===k?'active':''}" onclick="state.billingSubTab=${k};renderApp()">${l}</button>`).join("");
+
+  const pTabs = [["WEEKLY","Weekly"],["BI_WEEKLY","Bi-Weekly"],["MONTHLY","Monthly"],["YEARLY","Yearly"]]
+    .map(([k,l]) => `<button class="chip soft ${state.payoutPeriod===k?'active':''}" onclick="state.payoutPeriod='${k}';renderApp()">${l}</button>`).join("");
+
+  let content = "";
+  if (state.billingSubTab === 0) {
+    const uninv = sumBill(periodJobs.filter(j => !(j.isInvoiced && j.isPaid)));
+    content = `
+      <div class="card">
+        <h2>Client Billing Summary (${state.payoutPeriod})</h2>
+        <div style="font-weight:700;margin-bottom:10px;">Client Billable / Uninvoiced: $${fmtCur(uninv)}</div>
+        <button class="btn btn-full" ${!closed.length?'disabled':''} onclick="openBatchInvoiceModal()">Batch Client Invoice &amp; Export (${closed.length} Closed Jobs)</button>
+      </div>
+      ${periodJobs.map(j => `
+        <div class="card">
+          <h3>${esc(j.id)} • Case #${esc(j.caseNumber)} • ${esc(j.recipientName)}</h3>
+          <div class="orange" style="font-size:13px;">Client Billable: $${fmtCur(jobBillableAmt(j))} ${j.clientFirmName ? '• Firm: ' + esc(j.clientFirmName) : ''}</div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn-outline ${j.isInvoiced?'green':''} btn-sm" onclick="toggleJobFlag('${j.id}','is_invoiced')">${j.isInvoiced?'Invoiced ✓':'Invoiced'}</button>
+            <button class="btn-outline ${j.isPaid?'green':'white'} btn-sm" onclick="toggleJobFlag('${j.id}','is_paid')">${j.isPaid?'Paid ✓':'Paid'}</button>
+          </div>
+        </div>
+      `).join("")}
+    `;
+  } else if (state.billingSubTab === 1) {
+    const bySrv = {};
+    periodJobs.forEach(j => { const k = j.claimedByServerName || "Unassigned"; (bySrv[k] = bySrv[k] || []).push(j); });
+    content = `
+      <div class="card">
+        <h2>Total YTD Server Payouts</h2>
+        <div style="font-weight:700;">YTD Owed: <span class="red">$${fmtCur(sumSrv(ytdJobs.filter(j=>!j.isPaid)))}</span> • YTD Paid: <span class="green">$${fmtCur(sumSrv(ytdJobs.filter(j=>j.isPaid)))}</span></div>
+        <div class="muted">Pay Rule: ${mode === 'FLAT' ? '$' + fmtCur(val) + ' flat/delivery' : fmtCur(val) + '% per delivery'}</div>
+      </div>
+      ${Object.entries(bySrv).map(([name, sJobs]) => `
+        <div class="card">
+          <h3>Server: ${esc(name)} (${sJobs.length} job(s))</h3>
+          <div class="between" style="margin-bottom:8px;">
+            <strong class="red">Owed: $${fmtCur(sumSrv(sJobs.filter(j=>!j.isPaid)))}</strong>
+            <strong class="green">Paid: $${fmtCur(sumSrv(sJobs.filter(j=>j.isPaid)))}</strong>
+          </div>
+          ${sJobs.map(j => `
+            <div class="subcard between">
+              <div>
+                <div style="font-size:13px;font-weight:700;">${esc(j.id)} • ${esc(j.recipientName)}</div>
+                <div class="orange" style="font-size:12px;">Server Pay: $${fmtCur(computeSplit(j,mode,val).srv)}</div>
+              </div>
+              <button class="btn-outline ${j.isPaid?'green':''} btn-sm" onclick="toggleJobFlag('${j.id}','is_paid')">${j.isPaid?'Paid ✓':'Mark Paid'}</button>
+            </div>
+          `).join("")}
+        </div>
+      `).join("")}
+    `;
+  } else {
+    const isFree = isAgencyFreeTesting(state.user);
+    const isFlat = isAgencyFlatTier(state.user);
+    const fees = periodJobs.reduce((s,j) => s + calculatePlatformFee(jobBillableAmt(j), state.platformSettings, isFlat, isFree), 0);
+    const closedCo = sumCo(periodJobs.filter(j => j.isInvoiced));
+    const unpaidCo = sumCo(periodJobs.filter(j => !j.isInvoiced));
+    content = `
+      <div class="card">
+        <h2>Total YTD Company Share</h2>
+        <div style="font-weight:700;">YTD Closed: $${fmtCur(sumCo(ytdJobs.filter(j=>j.isInvoiced)))} • YTD Unpaid: $${fmtCur(sumCo(ytdJobs.filter(j=>!j.isInvoiced)))}</div>
+        <div class="divider"></div>
+        <div class="green" style="font-weight:800;">${state.payoutPeriod} Company Share (Closed): $${fmtCur(closedCo)}</div>
+        <div class="orange" style="font-weight:700;">${state.payoutPeriod} Unpaid Invoices: $${fmtCur(unpaidCo)}</div>
+        <div class="muted" style="margin-top:6px;">Est. Platform Fees: -$${fmtCur(fees)}</div>
+        <div class="green" style="font-weight:800;">Est. Net Company Profit (Closed): $${fmtCur(Math.max(0, closedCo - fees))}</div>
+      </div>
+    `;
+  }
+
+  el.innerHTML = `<div class="tabs">${subTabs}</div><div class="tabs">${pTabs}</div>` + content;
+}
+
+function renderEmployerSettings(el) {
+  const u = state.user;
+  const s = state.platformSettings;
+  const isFree = isAgencyFreeTesting(u);
+  const canTeam = canManageTeam(u.role);
+  const leaders = state.accounts.filter(a => isManagementRole(a.role));
+  const accepting = state.employerAcceptingNewJobs[u.ownerId || u.id] !== false;
+
+  el.innerHTML = `
+    ${isOriginalEmployer(u) ? `
+      <div class="card ${isFree ? 'green-border' : ''}">
+        <h2>Agency Plan &amp; Subscription</h2>
+        <div class="subcard" style="margin-bottom:10px;">
+          <div class="${isFree?'green':'orange'}" style="font-size:11.5px;font-weight:800;">${isFree ? 'ACTIVE PLAN: FREE ACCESS' : 'ACTIVE PLAN'}</div>
+          <div style="font-weight:700;">${esc(resolvePlanLabel(u, s, isFree))}</div>
+        </div>
+        ${isFree ? `<p class="green" style="font-size:13px;">Your agency has Free Access from the platform owner ($0.00 fees).</p>` : `
+          ${[["PAY_AS_YOU_GO","Pay-As-You-Go ($0/mo)"],["GROWTH",`Growth ($${fmtCur(s.growthMonthlyPrice)}/mo)`],["UNLIMITED",`Unlimited ($${fmtCur(s.unlimitedMonthlyPrice)}/mo)`]].map(([k,l]) => `
+            <div class="plan-opt ${u.subscriptionTier===k?'selected':''}" onclick="switchAgencyPlan('${k}')">
+              <div class="between"><strong>${l}</strong>${u.subscriptionTier===k?'<span class="green" style="font-size:12px;font-weight:800;">Current ✓</span>':''}</div>
+            </div>
+          `).join("")}
+        `}
+      </div>` : ""}
+
+    ${canTeam ? `
+      <div class="card">
+        <h2>Agency Profile, Server Pay Split &amp; Payment Links</h2>
+        <div class="grid-2">
+          <div>
+            <label>Server Pay Rate Type</label>
+            <select id="setPayMode">
+              <option value="PERCENT" ${u.serverPayMode!=='FLAT'?'selected':''}>Percentage (%)</option>
+              <option value="FLAT" ${u.serverPayMode==='FLAT'?'selected':''}>Flat Dollar ($)</option>
+            </select>
+          </div>
+          <div><label>Server Pay Value (% or $)</label><input id="setPayVal" type="number" step="0.01" value="${esc(u.serverPayValue)}" /></div>
+        </div>
+        <label>Agency Address</label><input id="setAddr" value="${esc(u.agencyAddress)}" />
+        <div class="grid-2">
+          <div><label>License # (Optional)</label><input id="setLic" value="${esc(u.licenseNumber)}" /></div>
+          <div><label>Default Payment Terms</label><input id="setTerms" value="${esc(u.defaultPaymentTerms)}" /></div>
+        </div>
+        <div class="divider"></div>
+        <label>Square Payment Link (https://...)</label><input id="setSq" value="${esc(u.squarePaymentUrl)}" />
+        <label>PayPal Payment Link (https://...)</label><input id="setPp" value="${esc(u.paypalPaymentUrl)}" />
+        <label>Stripe Payment Link (https://...)</label><input id="setSt" value="${esc(u.stripePaymentUrl)}" />
+        <label class="check-row">
+          <input id="setHideCli" type="checkbox" ${!accepting?'checked':''} onchange="toggleAcceptingJobs(!this.checked)" />
+          <span>Not accepting new jobs right now (Hide agency from new clients)</span>
+        </label>
+        <button class="btn btn-full" onclick="saveAgencyBranding()">Save Agency Settings</button>
+      </div>` : ""}
+
+    ${renderAccountProfileAndPasswordCards(u)}
+
+    ${canTeam ? `
+      <div class="card">
+        <h2>Leadership &amp; Staff Accounts</h2>
+        <div class="row" style="margin:8px 0 12px;">
+          <button class="btn-outline" onclick="openCreateTeamModal('CO_OWNER')">+ Create Co-Owner</button>
+          <button class="btn-outline" onclick="openCreateTeamModal('MANAGER')">+ Create Manager</button>
+        </div>
+        ${leaders.map(m => `
+          <div class="subcard between">
+            <div>
+              <strong>${esc(m.fullName)}${m.id===u.id?' (You)':''}</strong>
+              <div class="muted">${esc(m.role)} • ${m.isActive?'Active':'Deactivated'} • ${esc(m.email)}</div>
+            </div>
+            ${(m.id !== u.id && !isOriginalEmployer(m)) ? `
+              <div class="row">
+                <button class="btn-outline btn-sm" onclick="toggleAccountActive('${m.id}')">${m.isActive?'Deactivate':'Re-Activate'}</button>
+                <button class="btn-outline red btn-sm" onclick="confirmDeleteAccount('${m.id}')">Delete</button>
+              </div>` : ""}
+          </div>
+        `).join("")}
+      </div>
+      <div class="card red-border">
+        <h2 class="red">My Account Controls</h2>
+        <p class="muted" style="margin-bottom:10px;">Deleting your original Employer account permanently removes your account and all linked staff and jobs.</p>
+        <button class="btn btn-red btn-full" onclick="confirmDeleteAccount('${u.id}')">Delete My Account</button>
+      </div>` : ""}
+  `;
+}
+
+function renderAccountProfileAndPasswordCards(u) {
+  return `
+    <div class="card">
+      <h2>Account &amp; Company Details</h2>
+      <label>Display Name (Locked)</label><input value="${esc(u.rawFullName || u.fullName)}" disabled />
+      <label>Company / Agency Name *</label><input id="accComp" value="${esc(u.companyName || u.fullName)}" />
+      <div class="grid-2">
+        <div><label>Email Address *</label><input id="accEmail" value="${esc(u.email)}" /></div>
+        <div><label>Phone Number</label><input id="accPhone" value="${esc(u.phoneNumber)}" /></div>
+      </div>
+      <button class="btn btn-full" style="margin-top:10px;" onclick="saveAccountDetails()">Save Account Details</button>
+    </div>
+    <div class="card">
+      <h2>Reset Password</h2>
+      <div class="grid-2">
+        <div><label>New Password (6+ chars)</label><input id="pw1" type="password" /></div>
+        <div><label>Confirm Password</label><input id="pw2" type="password" /></div>
+      </div>
+      <button class="btn btn-full" style="margin-top:10px;" onclick="saveOwnPassword()">Update Password</button>
+    </div>
+  `;
+}
+
+// =========================================================================
+// OWNER CONSOLE (Super Admin)
+// =========================================================================
+function renderOwnerConsole(el) {
+  const s = state.platformSettings;
+  const invs = state.subscriptionInvoices;
+  const activeInv = invs.find(i => i.id === state.ownerSelectedInvId) || invs[0] || null;
+  const emps = state.accounts.filter(a => isOriginalEmployer(a) && a.isActive).sort((a,b) => a.fullName.localeCompare(b.fullName));
+  const filteredEmps = emps.filter(e => {
+    const fOk = state.ownerEmpFilter === "ALL" || (state.ownerEmpFilter === "FREE" ? e.isFreeTesting : !e.isFreeTesting);
+    const q = state.ownerEmpSearch.trim().toLowerCase();
+    const qOk = !q || [e.fullName, e.email, e.phoneNumber, e.agencyAddress].some(v => (v||"").toLowerCase().includes(q));
+    return fOk && qOk;
+  });
+
+  el.innerHTML = `
+    <div class="card" style="border-color:var(--orange-bright);">
+      <h2>OWNER CONSOLE (SUPER ADMIN MASTER SETTINGS)</h2>
+      <div class="grid-3">
+        <div><label>PAYG Fee %</label><input id="owFeePct" type="number" step="0.1" value="${s.platformFeePercent}" /></div>
+        <div><label>PAYG Cap $</label><input id="owFeeCap" type="number" step="0.5" value="${s.platformFeeCap}" /></div>
+        <div><label>≥$1k Tier Fee %</label><input id="owHighPct" type="number" step="0.1" value="${s.highValueTierFeePercent}" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Growth $/mo</label><input id="owGrowth" type="number" value="${s.growthMonthlyPrice}" /></div>
+        <div><label>Unlimited $/mo</label><input id="owUnlim" type="number" value="${s.unlimitedMonthlyPrice}" /></div>
+      </div>
+      <label>Global App Banner Message</label><input id="owBanner" value="${esc(s.globalBannerText)}" />
+      <label class="check-row"><input id="owMaint" type="checkbox" ${s.maintenanceMode?'checked':''} /><span>Maintenance Mode Flag</span></label>
+      <div class="divider"></div>
+      <label>Owner Square Link</label><input id="owSq" value="${esc(s.squarePaymentUrl)}" />
+      <label>Owner PayPal Link</label><input id="owPp" value="${esc(s.paypalPaymentUrl)}" />
+      <label>Owner Stripe Link</label><input id="owSt" value="${esc(s.stripePaymentUrl)}" />
+      <button class="btn btn-full" style="margin-top:10px;" onclick="saveMasterSettings()">Save Master Settings</button>
+    </div>
+
+    <div class="card" style="border-color:var(--orange-bright);">
+      <h2>MONTHLY ROLL-UP INVOICES (PAYG, GROWTH &amp; UNLIMITED)</h2>
+      <p class="muted" style="margin-bottom:8px;">Monthly batched roll-up invoices for all active PAYG, Growth, and Unlimited agencies (Free Testers are skipped).</p>
+      <button class="btn-outline btn-full" style="margin-bottom:10px;" onclick="syncMonthlyRollupInvoices()">Sync / Generate Monthly Invoices Now</button>
+      ${!invs.length ? `<p class="muted">No monthly roll-up invoices yet.</p>` : `
+        <div class="tabs">${invs.map(inv => `<button class="chip ${activeInv && activeInv.id===inv.id?'active':''}" onclick="state.ownerSelectedInvId='${inv.id}';renderApp()">${esc(inv.invoiceNumber)} • ${esc(inv.agencyName)} ($${fmtCur(inv.amountDue)})</button>`).join("")}</div>
+        ${activeInv ? `
+          <div class="subcard">
+            <strong class="${activeInv.status==='PAID'?'green':'orange'}">Invoice #${esc(activeInv.invoiceNumber)} • ${esc(activeInv.status)}</strong>
+            <div style="font-size:13px;margin-top:4px;">
+              Agency: ${esc(activeInv.agencyName)} (${esc(activeInv.employerEmail)})<br/>
+              Plan: ${esc(activeInv.planLabel)}<br/>
+              Amount Due: <strong>$${fmtCur(activeInv.amountDue)}</strong> • Terms: ${esc(activeInv.paymentTerms)} • Due: ${esc(activeInv.dueDate)}
+            </div>
+            <label>Payment Instructions</label>
+            <input id="owInvInst" value="${esc(activeInv.paymentInstructions)}" />
+            <div class="row" style="margin-top:10px;">
+              <button class="btn btn-sm" onclick="saveAndEmailSubInvoice('${activeInv.id}')">Save &amp; Email Invoice</button>
+              <button class="btn-outline ${activeInv.status==='PAID'?'':'green'} btn-sm" onclick="toggleSubInvoicePaid('${activeInv.id}')">${activeInv.status==='PAID'?'Mark Unpaid':'Mark Paid ✓'}</button>
+            </div>
+          </div>` : ""}
+      `}
+    </div>
+
+    <div class="card">
+      <h2>EMPLOYER BETA / FREE TESTING ACCESS</h2>
+      <div class="tabs">
+        ${[["ALL",`All Active (${emps.length})`],["FREE",`Free Testers (${emps.filter(e=>e.isFreeTesting).length})`],["PAID",`Standard Paid (${emps.filter(e=>!e.isFreeTesting).length})`]]
+          .map(([k,l]) => `<button class="chip ${state.ownerEmpFilter===k?'active':''}" onclick="state.ownerEmpFilter='${k}';renderApp()">${l}</button>`).join("")}
+      </div>
+      <input value="${esc(state.ownerEmpSearch)}" placeholder="Search Agency, Owner, Email, or Phone" oninput="state.ownerEmpSearch=this.value;renderOwnerConsole(document.getElementById('tabContent'))" />
+      ${filteredEmps.map(e => `
+        <div class="subcard between" style="border-color:${e.isFreeTesting?'var(--green)':'#2e3540'};">
+          <div>
+            <strong>${esc(e.fullName)}</strong>
+            <div class="muted">${esc(e.email)} ${e.phoneNumber ? '• ' + esc(e.phoneNumber) : ''}</div>
+          </div>
+          <button class="btn ${e.isFreeTesting?'btn-green':''} btn-sm" onclick="toggleFreeTester('${e.id}', ${!e.isFreeTesting})">${e.isFreeTesting?'Free Tester ✓':'Grant Free Access'}</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// =========================================================================
+// SERVER DASHBOARD
+// =========================================================================
+function renderServerDashboard() {
+  const srv = state.user;
+  const myActive = state.jobs.filter(j => j.status === "CLAIMED" && j.claimedByServerId === srv.id);
+  const openArea = state.jobs.filter(j => j.status === "OPEN" && (!state.srvAreaFilter.trim() || j.serviceArea.toLowerCase().includes(state.srvAreaFilter.trim().toLowerCase())));
+  const routeUrl = multiRouteUrl(myActive);
+  const q = state.offlineQueue || [];
+
+  document.getElementById("mainTabs").innerHTML = `
+    <button class="chip ${state.srvTab===0?'active':''}" onclick="state.srvTab=0;renderApp()">Dispatch Jobs (${openArea.length})</button>
+    <button class="chip ${state.srvTab===1?'active':''}" onclick="state.srvTab=1;renderApp()">Settings</button>
+  `;
+
+  const el = document.getElementById("tabContent");
+  if (state.srvTab === 1) {
+    el.innerHTML = renderAccountProfileAndPasswordCards(srv);
+    return;
+  }
+
+  const filtMine = sortJobs(myActive.filter(j => matchesSearch(j, state.srvSearch)), state.srvSort);
+  const filtOpen = sortJobs(openArea.filter(j => matchesSearch(j, state.srvSearch)), state.srvSort);
+
+  el.innerHTML = `
+    ${q.length ? `
+      <div class="card" style="border-color:var(--orange-bright);">
+        <h3 class="orange">Offline Proof Queue (${q.length} waiting to upload)</h3>
+        <button class="btn btn-full" style="margin-top:8px;" onclick="flushOfflineQueue(false)">Sync Offline Queue Now</button>
+      </div>` : ""}
+    <div class="card">
+      <h3 class="orange">Dispatch Area &amp; Search Filter</h3>
+      <label>Service Area (City, State)</label>
+      <input value="${esc(state.srvAreaFilter)}" oninput="state.srvAreaFilter=this.value;renderServerDashboard()" />
+      <div style="margin-top:8px;">
+        ${renderSearchSortBar(state.srvSearch, state.srvSort, "setSrvSearch", "setSrvSort", "Search Case #, ID, Recipient, or Address")}
+      </div>
+    </div>
+    ${filtMine.length ? `
+      <div class="between" style="margin:10px 0;">
+        <h2 style="margin:0;">My Claimed Serves (${filtMine.length})</h2>
+        ${routeUrl ? `<a class="btn-outline btn-sm" href="${routeUrl}" target="_blank">Open Route (${myActive.length} Stops)</a>` : ""}
+      </div>
+      ${filtMine.map(j => renderJobCard(j, "SERVER")).join("")}
+    ` : ""}
+    <h2 style="margin:10px 0;">Available Serves in Area (${filtOpen.length})</h2>
+    ${filtOpen.length ? filtOpen.map(j => renderJobCard(j, "SERVER")).join("") : `<p class="muted">No open serves in "${esc(state.srvAreaFilter)}".</p>`}
+  `;
+}
+function setSrvSearch(v) { state.srvSearch = v; renderServerDashboard(); }
+function setSrvSort(v) { state.srvSort = v; renderServerDashboard(); }
+
+// =========================================================================
+// CLIENT PORTAL DASHBOARD
+// =========================================================================
+function renderClientDashboard() {
+  const cli = state.user;
+  const chosen = state.selectedServiceProviders;
+  const chosenIds = new Set(chosen.map(c => c.id));
+  const myJobs = state.jobs.filter(j => j.clientUserId === cli.id || (cli.email && j.clientEmail.toLowerCase() === cli.email.toLowerCase()));
+  const invJobs = myJobs.filter(j => isJobClosed(j) || j.isInvoiced);
+  const unpaid = invJobs.filter(j => !j.isPaid);
+  const paid = invJobs.filter(j => j.isPaid);
+  const agencies = state.accounts.filter(a => a.role === "EMPLOYER" && a.isActive && state.employerAcceptingNewJobs[a.id] !== false);
+
+  document.getElementById("mainTabs").innerHTML = `
+    <button class="chip ${state.cliTab===0?'active':''}" onclick="state.cliTab=0;renderApp()">My Serve Requests (${myJobs.length})</button>
+    <button class="chip ${state.cliTab===3?'active':''}" onclick="state.cliTab=3;renderApp()">Service Providers (${chosen.length}/${agencies.length})</button>
+    <button class="chip ${state.cliTab===2?'active':''}" onclick="state.cliTab=2;renderApp()">Invoices (${unpaid.length} Unpaid)</button>
+    <button class="chip ${state.cliTab===1?'active':''}" onclick="state.cliTab=1;renderApp()">Account Settings</button>
+  `;
+
+  const el = document.getElementById("tabContent");
+  if (state.cliTab === 1) {
+    el.innerHTML = renderAccountProfileAndPasswordCards(cli) + `
+      <div class="card red-border">
+        <h2 class="red">My Account Controls</h2>
+        <button class="btn btn-red btn-full" onclick="confirmDeleteAccount('${cli.id}')">Delete My Account</button>
+      </div>`;
+    return;
+  }
+  if (state.cliTab === 3) {
+    const q = state.cliProviderSearch.trim().toLowerCase();
+    const list = agencies.filter(a => !q || [a.fullName, a.email, a.phoneNumber, a.agencyAddress].some(v => (v||"").toLowerCase().includes(q)));
+    el.innerHTML = `
+      <input style="margin-bottom:10px;" value="${esc(state.cliProviderSearch)}" placeholder="Search Registered Agencies (Name, City, Email, Phone)" oninput="state.cliProviderSearch=this.value;renderClientDashboard()" />
+      ${list.map(a => {
+        const isCh = chosenIds.has(a.id);
+        return `
+          <div class="card ${isCh ? 'green-border' : ''}">
+            <h3>${esc(a.fullName)}</h3>
+            ${a.agencyAddress ? `<div class="muted">Address: ${esc(a.agencyAddress)}</div>` : ""}
+            <div class="orange" style="font-size:13px;">${esc(a.email)} ${a.phoneNumber ? '• ' + esc(a.phoneNumber) : ''}</div>
+            <div class="row" style="margin-top:10px;">
+              ${isCh ? `<span class="badge green">Chosen ✓</span><button class="btn-outline red btn-sm" onclick="toggleClientProvider('${a.id}', false)">Unchoose Provider</button>`
+                     : `<button class="btn btn-full" onclick="toggleClientProvider('${a.id}', true)">Choose Service Provider</button>`}
+            </div>
+          </div>`;
+      }).join("")}
+    `;
+    return;
+  }
+  if (state.cliTab === 2) {
+    const shown = state.cliInvoiceFilter === "PAID" ? paid : unpaid;
+    el.innerHTML = `
+      <div class="tabs">
+        <button class="chip ${state.cliInvoiceFilter==='UNPAID'?'active':''}" onclick="state.cliInvoiceFilter='UNPAID';renderClientDashboard()">Unpaid Invoices (${unpaid.length})</button>
+        <button class="chip green-sel ${state.cliInvoiceFilter==='PAID'?'active':''}" onclick="state.cliInvoiceFilter='PAID';renderClientDashboard()">Paid Invoices (${paid.length})</button>
+      </div>
+      ${!shown.length ? `<p class="muted">No ${state.cliInvoiceFilter.toLowerCase()} invoices.</p>` : shown.map(j => {
+        const links = extractInvPayLinks(j);
+        return `
+          <div class="card ${j.isPaid ? 'green-border' : ''}">
+            <div class="between">
+              <strong class="orange">Invoice #${formatInvNum(j)} • ${esc(j.id)}</strong>
+              <strong class="${j.isPaid?'green':'orange'}">$${fmtCur(jobBillableAmt(j))}</strong>
+            </div>
+            <div class="muted">Case #${esc(j.caseNumber)} • Serve To: ${esc(j.recipientName)} • Status: ${esc(j.status)}</div>
+            ${j.isPaid ? `<div class="green" style="font-weight:700;margin-top:6px;">PAID ${esc(j.paidAt)}</div>` : `
+              ${links.length ? `<div class="row" style="margin-top:8px;">${links.map(([p,u]) => `<a class="btn-outline btn-sm" href="${esc(u)}" target="_blank">Pay with ${esc(p)}</a>`).join("")}</div>` : ""}
+              <button class="btn btn-green btn-full" style="margin-top:8px;" onclick="openMarkPaidModal('${j.id}')">Mark Invoice Paid</button>
+            `}
+          </div>`;
+      }).join("")}
+    `;
+    return;
+  }
+
+  const filt = sortJobs(myJobs.filter(j => matchesSearch(j, state.cliSearch)), state.cliSort);
+  el.innerHTML = `
+    <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;color:${chosen.length?'var(--orange-bright)':'var(--red)'};">
+      ${chosen.length ? `Chosen Service Providers (${chosen.length}): ${chosen.map(c=>esc(c.fullName)).join(", ")}`
+                      : "No Service Provider chosen yet — open Service Providers tab first."}
+    </div>
+    ${renderSearchSortBar(state.cliSearch, state.cliSort, "setCliSearch", "setCliSort", "Search Case #, ID, Recipient, or Matter Ref")}
+    ${filt.length ? filt.map(j => renderJobCard(j, "CLIENT")).join("") : `<p class="muted">No serve requests yet.</p>`}
+  `;
+}
+function setCliSearch(v) { state.cliSearch = v; renderClientDashboard(); }
+function setCliSort(v) { state.cliSort = v; renderClientDashboard(); }
+
+// =========================================================================
+// MODALS & ACTIONS (Full Parity)
+// =========================================================================
+function openClosedWeekModal(weekKey) {
+  const weeks = buildWeeklyGroups(state.jobs.filter(isJobClosed));
+  const w = weeks.find(x => x.weekKey === weekKey);
+  if (!w) return;
+  openModal(`
+    <div class="between" style="margin-bottom:10px;">
+      <h2>Closed Jobs • ${w.dateRangeText}</h2>
+      <button class="btn-outline btn-sm" onclick="closeModal()">Close</button>
+    </div>
+    ${w.jobs.map(j => renderJobCard(j, "EMPLOYER")).join("")}
+  `);
+}
+
+function openJobFormModal(editJobId, isClientSub) {
+  const j = editJobId ? state.jobs.find(x => x.id === editJobId) : null;
+  const chosen = state.selectedServiceProviders;
+  openModal(`
+    <h2>${j ? 'Edit Process Serve (' + esc(j.id) + ')' : (isClientSub ? 'Request Service Quote' : 'Post New Process Serve')}</h2>
+    <form onsubmit="submitJobForm(event, '${editJobId || ''}', ${isClientSub})">
+      ${isClientSub ? `<div class="muted" style="margin-bottom:6px;">Sending to: <strong>${chosen.map(c=>esc(c.fullName)).join(", ")}</strong></div>` : ""}
+      <div class="grid-2">
+        <div><label>Court Case # *</label><input id="jfCase" required value="${esc(j?.caseNumber||'')}" /></div>
+        <div><label>Job Title *</label><input id="jfTitle" required value="${esc(j?.jobTitle||'Summons & Complaint')}" /></div>
+      </div>
+      <label>Recipient Name *</label><input id="jfRecip" required value="${esc(j?.recipientName||'')}" />
+      <div class="grid-2">
+        <div><label>Primary Street Address *</label><input id="jfAddr" required value="${esc(j?.streetAddress||'')}" /></div>
+        <div><label>Service Area (City, State) *</label><input id="jfArea" required value="${esc(j?.serviceArea||'')}" placeholder="Lansing, MI" /></div>
+      </div>
+      <label>Alternate / Work Address (Optional)</label><input id="jfAlt" value="${esc(j?.alternateAddress||'')}" />
+      <label>Skip-Trace / Physical Description</label><input id="jfPhys" value="${esc(j?.recipientPhysicalNotes||'')}" />
+      <div class="grid-3">
+        <div>
+          <label>Priority</label>
+          <select id="jfPrio">
+            <option value="ROUTINE" ${j?.priority==='ROUTINE'?'selected':''}>Routine</option>
+            <option value="RUSH" ${j?.priority==='RUSH'?'selected':''}>Rush</option>
+            <option value="SAME_DAY" ${j?.priority==='SAME_DAY'?'selected':''}>Same Day</option>
+          </select>
+        </div>
+        <div><label>Deadline *</label><input id="jfDead" required value="${esc(j?.deadline||todayFormatted(14))}" /></div>
+        <div>
+          <label>Max Attempts</label>
+          <select id="jfMax">
+            <option value="3" ${(!j || j.maxAttempts===3)?'selected':''}>3 Attempts</option>
+            <option value="1" ${j?.maxAttempts===1?'selected':''}>1 Attempt</option>
+            <option value="5" ${j?.maxAttempts===5?'selected':''}>5 Attempts</option>
+            <option value="" ${(j && j.maxAttempts===null)?'selected':''}>Unlimited</option>
+          </select>
+        </div>
+      </div>
+      ${!isClientSub ? `<label>Payout / Price ($) *</label><input id="jfPay" required value="${esc((j?.payout||'75.00').replace('$',''))}" />` : ""}
+      <div class="grid-2">
+        <div><label>Client Law Firm</label><input id="jfFirm" value="${esc(j?.clientFirmName || (isClientSub ? state.user.fullName : ''))}" /></div>
+        <div><label>Client Email</label><input id="jfEmail" type="email" value="${esc(j?.clientEmail || (isClientSub ? state.user.email : ''))}" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Client Matter Ref</label><input id="jfMatter" value="${esc(j?.clientMatterRef||'')}" /></div>
+        <div><label>Attachments Description</label><input id="jfAtt" value="${esc(j?.attachments||'')}" /></div>
+      </div>
+      <label>Instructions / Notes</label><textarea id="jfInst">${esc(j?.instructions||'')}</textarea>
+      <label>Upload Serve Papers (PDF / Docs — Optional)</label>
+      <input id="jfFiles" type="file" multiple accept=".pdf,image/*,.doc,.docx" />
+      <div class="row" style="margin-top:14px;">
+        <button id="jfSaveBtn" type="submit" class="btn" style="flex:1;">${j ? 'Save Changes' : (isClientSub ? 'Request Quote' : 'Post Open Job')}</button>
+        <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  `);
+}
+
+async function submitJobForm(e, editJobId, isClientSub) {
+  e.preventDefault();
+  const btn = document.getElementById("jfSaveBtn");
+  btn.disabled = true; btn.textContent = "Saving...";
+  try {
+    const existing = editJobId ? state.jobs.find(x => x.id === editJobId) : null;
+    let packets = existing ? decodePackets(existing.serviceDocumentUrl, existing.serviceDocumentName) : [];
+    const files = document.getElementById("jfFiles").files;
+    const hint = editJobId || ("EO-" + (Math.max(1049, ...state.jobs.map(x => parseInt(String(x.id).replace("EO-",""),10)||1049)) + 1));
+
+    for (const file of files) {
+      const safe = file.name.replace(/[^A-Za-z0-9._-]/g, "_");
+      const path = `${hint}/${Date.now()}_${safe}`;
+      const { error: uErr } = await sb.storage.from("service-packets").upload(path, file, { upsert: true });
+      if (!uErr) {
+        const pub = sb.storage.from("service-packets").getPublicUrl(path).data.publicUrl;
+        packets.push({ name: file.name, url: pub });
+      }
+    }
+    const maxVal = document.getElementById("jfMax").value;
+    const maxAttempts = maxVal === "" ? null : parseInt(maxVal, 10);
+    const common = {
+      case_number: document.getElementById("jfCase").value.trim(),
+      job_title: document.getElementById("jfTitle").value.trim(),
+      recipient_name: document.getElementById("jfRecip").value.trim(),
+      street_address: document.getElementById("jfAddr").value.trim(),
+      service_area: document.getElementById("jfArea").value.trim(),
+      alternate_address: document.getElementById("jfAlt").value.trim(),
+      recipient_physical_notes: document.getElementById("jfPhys").value.trim(),
+      priority: document.getElementById("jfPrio").value,
+      deadline: document.getElementById("jfDead").value.trim(),
+      max_attempts: maxAttempts,
+      client_firm_name: document.getElementById("jfFirm").value.trim(),
+      client_email: document.getElementById("jfEmail").value.trim(),
+      client_matter_ref: document.getElementById("jfMatter").value.trim(),
+      attachments: document.getElementById("jfAtt").value.trim(),
+      instructions: document.getElementById("jfInst").value.trim(),
+      service_document_url: encodePackets(packets),
+      service_document_name: packets[0]?.name || ""
+    };
+
+    if (existing) {
+      const pay = "$" + document.getElementById("jfPay").value.trim().replace("$", "");
+      const { error } = await sb.from("process_jobs").update({
+        ...common, payout: pay,
+        audit_log_json: appendAudit(existing.auditLog, state.user.fullName, "Edited job details")
+      }).eq("id", existing.id);
+      if (error) throw error;
+      showOk("Updated " + existing.id + "!");
+    } else if (isClientSub) {
+      const providers = state.selectedServiceProviders;
+      const batchId = QUOTE_BATCH_PREFIX + Date.now();
+      const highest = Math.max(1049, ...state.jobs.map(x => parseInt(String(x.id).replace("EO-",""),10)||1049));
+      for (let i = 0; i < providers.length; i++) {
+        const p = providers[i];
+        const newId = "EO-" + (highest + 1 + i);
+        const { error } = await sb.from("process_jobs").insert({
+          id: newId, employer_id: p.id, ...common,
+          payout: "$0.00", status: "PENDING_QUOTE", client_user_id: state.user.id,
+          client_matter_ref: providers.length > 1 ? [common.client_matter_ref, batchId].filter(Boolean).join(" | ") : common.client_matter_ref,
+          audit_log_json: appendAudit([], state.user.fullName, `Client requested service quote from ${p.fullName}`)
+        });
+        if (error) throw error;
+      }
+      showOk(`Quote request sent to ${providers.length} agency(ies)!`);
+    } else {
+      const highest = Math.max(1049, ...state.jobs.map(x => parseInt(String(x.id).replace("EO-",""),10)||1049));
+      const newId = "EO-" + (highest + 1);
+      const pay = "$" + document.getElementById("jfPay").value.trim().replace("$", "");
+      const empId = state.user.role === "EMPLOYER" ? state.user.id : (state.user.ownerId || state.user.id);
+      const { error } = await sb.from("process_jobs").insert({
+        id: newId, employer_id: empId, ...common,
+        payout: pay, status: "OPEN",
+        audit_log_json: appendAudit([], state.user.fullName, `Created open job for ${common.service_area}`)
+      });
+      if (error) throw error;
+      showOk("Posted open job " + newId + "!");
+    }
+    closeModal();
+    await refreshData();
+  } catch (err) {
+    showErr(err.message);
+    btn.disabled = false; btn.textContent = "Save";
+  }
+}
+
+function openSendQuoteModal(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  if (!j) return;
+  openModal(`
+    <h2>Send Client Quote • ${esc(j.id)}</h2>
+    <p class="muted" style="margin-bottom:10px;">Client: ${esc(j.clientFirmName||'Law Firm')} • Case #${esc(j.caseNumber)} • ${esc(j.recipientName)}</p>
+    <label>Client Quote Amount ($) *</label><input id="sqPrice" value="75.00" />
+    <label>Quote Note (Optional)</label><input id="sqNote" />
+    <div class="row" style="margin-top:12px;">
+      <button class="btn" style="flex:1;" onclick="submitQuote('${j.id}')">Send Quote to Client</button>
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+async function submitQuote(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const price = "$" + document.getElementById("sqPrice").value.trim().replace("$","");
+  const note = document.getElementById("sqNote").value.trim();
+  const { error } = await sb.from("process_jobs").update({
+    payout: price, status: "AWAITING_CLIENT_APPROVAL",
+    audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Sent quote ${price} to client${note ? ' ('+note+')' : ''}`)
+  }).eq("id", jobId);
+  if (error) return showErr(error.message);
+  closeModal(); showOk("Quote " + price + " sent to client!"); refreshData();
+}
+
+function extractQuoteBatchId(job) {
+  const fromMatter = (job.clientMatterRef || "").split("|").map(s => s.trim()).find(s => s.startsWith(QUOTE_BATCH_PREFIX));
+  if (fromMatter) return fromMatter;
+  for (const e of (job.auditLog || [])) {
+    const m = (e.action || "").match(new RegExp(QUOTE_BATCH_PREFIX + "[A-Za-z0-9_]+"));
+    if (m) return m[0];
+  }
+  return null;
+}
+
+async function respondToQuote(jobId, accept) {
+  const j = state.jobs.find(x => x.id === jobId);
+  if (!j) return;
+  const { error } = await sb.from("process_jobs").update({
+    status: accept ? "AWAITING_CLIENT_APPROVAL" : "DECLINED",
+    audit_log_json: appendAudit(j.auditLog, state.user.fullName, accept ? `Client accepted quote (${j.payout})` : `Client declined quote (${j.payout})`)
+  }).eq("id", jobId);
+  if (error) return showErr(error.message);
+
+  if (accept) {
+    const emp = state.accounts.find(a => a.id === state.jobEmployerById[j.id]);
+    if (emp && emp.email) {
+      sb.functions.invoke("notify-client-status", {
+        body: {
+          clientEmail: "", employerEmail: emp.email, notifyEmployerOnly: true,
+          clientFirmName: j.clientFirmName || state.user.fullName, agencyName: emp.fullName,
+          jobId: j.id, caseNumber: j.caseNumber, recipientName: j.recipientName,
+          streetAddress: `${j.streetAddress}, ${j.serviceArea}`,
+          statusLabel: `Quote Accepted by Client (${j.payout}) — Ready to Activate`,
+          attemptNumber: j.attempts.length,
+          notes: `Client ${j.clientFirmName || state.user.fullName} accepted quote ${j.payout}. Open Accepted Quotes to activate for servers.`
+        }
+      }).catch(()=>{});
+    }
+    const batchId = extractQuoteBatchId(j);
+    const competing = state.jobs.filter(c =>
+      c.id !== j.id &&
+      (c.caseNumber || "").toLowerCase() === (j.caseNumber || "").toLowerCase() &&
+      (c.recipientName || "").toLowerCase() === (j.recipientName || "").toLowerCase() &&
+      ((batchId && extractQuoteBatchId(c) === batchId) || (!batchId && (c.status === "PENDING_QUOTE" || c.status === "AWAITING_CLIENT_APPROVAL")))
+    );
+    for (const other of competing) {
+      const otherEmp = state.accounts.find(a => a.id === state.jobEmployerById[other.id]);
+      if (otherEmp && otherEmp.email) {
+        sb.functions.invoke("notify-client-status", {
+          body: {
+            clientEmail: "", employerEmail: otherEmp.email, notifyEmployerOnly: true,
+            clientFirmName: j.clientFirmName || state.user.fullName, agencyName: otherEmp.fullName,
+            jobId: other.id, caseNumber: other.caseNumber, recipientName: other.recipientName,
+            streetAddress: `${other.streetAddress}, ${other.serviceArea}`,
+            statusLabel: "Client Accepted a Quote Elsewhere",
+            attemptNumber: other.attempts.length,
+            notes: `Client ${j.clientFirmName || state.user.fullName} accepted a quote elsewhere for Case #${other.caseNumber}. Quote request ${other.id} has been removed.`
+          }
+        }).catch(()=>{});
+      }
+      await sb.from("process_jobs").delete().eq("id", other.id);
+    }
+  }
+  showOk(accept ? "Quote accepted! Agency notified & competing quotes cleaned up." : "Quote declined.");
+  refreshData();
+}
+
+async function activateAcceptedJob(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const { error } = await sb.from("process_jobs").update({
+    status: "OPEN", claimed_by_server_id: null, claimed_by_server_name: null,
+    audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Activated accepted client quote (${j.payout})`)
+  }).eq("id", jobId);
+  if (error) return showErr(error.message);
+  showOk("Activated " + jobId + " for Process Servers!"); refreshData();
+}
+
+function openAssignServerModal(jobId) {
+  const servers = state.accounts.filter(a => a.role === "SERVER" && a.isActive);
+  openModal(`
+    <h2>Assign Specific Server • ${esc(jobId)}</h2>
+    ${!servers.length ? `<p class="muted">No active Process Servers available.</p>` : servers.map(s => `
+      <div class="subcard between" style="cursor:pointer;" onclick="assignServer('${jobId}','${s.id}')">
+        <div><strong>${esc(s.fullName)}</strong><div class="muted">Area: ${esc(s.assignedArea)}</div></div>
+        <span class="orange" style="font-weight:700;">Assign &rarr;</span>
+      </div>
+    `).join("")}
+    <button class="btn-outline btn-full" style="margin-top:12px;" onclick="closeModal()">Cancel</button>
+  `);
+}
+async function assignServer(jobId, srvId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const s = state.accounts.find(a => a.id === srvId);
+  const { error } = await sb.from("process_jobs").update({
+    status: "CLAIMED", claimed_by_server_id: s.id, claimed_by_server_name: s.fullName,
+    audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Assigned to ${s.fullName}`)
+  }).eq("id", jobId);
+  if (error) return showErr(error.message);
+  closeModal(); showOk(`Assigned ${jobId} to ${s.fullName}!`); refreshData();
+}
+
+async function unclaimJob(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const { error } = await sb.from("process_jobs").update({
+    status: "OPEN", claimed_by_server_id: null, claimed_by_server_name: null,
+    audit_log_json: appendAudit(j.auditLog, state.user.fullName, "Unclaimed (returned to Open)")
+  }).eq("id", jobId);
+  if (error) return showErr(error.message);
+  showOk("Returned " + jobId + " to Open pool."); refreshData();
+}
+
+async function claimJob(jobId) {
+  const { error } = await sb.rpc("claim_job", { p_job_id: jobId, p_server_name: state.user.fullName });
+  if (error) return showErr(error.message);
+  showOk("Claimed " + jobId + "!"); refreshData();
+}
+
+async function confirmDeleteJob(jobId) {
+  if (!confirm(`Permanently delete job ${jobId} and its attempt history?`)) return;
+  await sb.from("service_attempts").delete().eq("job_id", jobId);
+  const { error } = await sb.from("process_jobs").delete().eq("id", jobId);
+  if (error) return showErr(error.message);
+  showOk("Deleted " + jobId); refreshData();
+}
+
+async function toggleJobFlag(jobId, col) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const cur = col === "is_paid" ? j.isPaid : j.isInvoiced;
+  const tsCol = col === "is_paid" ? "paid_at" : "invoiced_at";
+  const { error } = await sb.from("process_jobs").update({ [col]: !cur, [tsCol]: !cur ? new Date().toISOString() : "" }).eq("id", jobId);
+  if (error) return showErr(error.message);
+  refreshData();
+}
+
+// =========================================================================
+// FULL PROOF OF SERVICE DIALOG (MC 01 / 50-State Affidavit + Signature + GPS)
+// =========================================================================
+let sigDrawing = false, sigHasInk = false;
+function onProofStateChanged() {
+  const code = document.getElementById("pfState").value;
+  const r = ruleForCode(code);
+  document.getElementById("pfTpl").value = r.defaultTemplate;
+  document.getElementById("pfNotary").checked = !!r.requiresNotaryByDefault;
+  document.getElementById("pfRuleHint").textContent = `${r.formTitle} • ${r.statutoryAuthority}${r.requiresNotaryByDefault ? ' • Notary Required by Default' : ''}`;
+}
+function openProofDialog(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  if (!j) return;
+  const detCode = detectStateCode(j.serviceState, j.serviceArea);
+  const detRule = ruleForCode(detCode);
+  sigHasInk = false;
+  openModal(`
+    <h2>Proof of Service / Attempt • ${esc(j.id)}</h2>
+    <p class="muted" style="margin-bottom:8px;">Case #${esc(j.caseNumber)} • ${esc(j.recipientName)} • ${esc(j.streetAddress)}, ${esc(j.serviceArea)}</p>
+    <div class="grid-2">
+      <div>
+        <label>Court Form Template</label>
+        <select id="pfTpl">
+          <option value="MICHIGAN_MC_01" ${detRule.defaultTemplate==='MICHIGAN_MC_01'?'selected':''}>Michigan MC 01 (Summons)</option>
+          <option value="GENERAL_AFFIDAVIT" ${detRule.defaultTemplate==='GENERAL_AFFIDAVIT'?'selected':''}>General / Out-of-State Affidavit</option>
+        </select>
+      </div>
+      <div>
+        <label>Jurisdiction State</label>
+        <select id="pfState" onchange="onProofStateChanged()">${US_STATES.map(st => `<option value="${st}" ${st===detCode?'selected':''}>${st}</option>`).join("")}</select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Outcome *</label>
+        <select id="pfOut">
+          <option value="SERVED">SERVED (Completed)</option>
+          <option value="UNABLE_TO_SERVE">UNABLE TO SERVE (Attempt)</option>
+        </select>
+      </div>
+      <div>
+        <label>Service Method</label>
+        <select id="pfMethod">
+          <option value="PERSONAL">Personally</option>
+          <option value="CERTIFIED_MAIL">Registered / Certified Mail</option>
+        </select>
+      </div>
+    </div>
+    <label>Server Capacity</label>
+    <select id="pfCap">
+      <option value="COMPETENT_ADULT">Legally competent adult (not a party)</option>
+      <option value="OFFICER_OR_ATTORNEY">Sheriff, deputy, bailiff, court officer, or attorney</option>
+    </select>
+    <label>Property Photo (Camera or Library) *</label>
+    <input id="pfPhoto" type="file" accept="image/*" capture="environment" />
+
+    <div class="grid-3">
+      <div><label>Service Fee ($)</label><input id="pfSvcFee" type="number" step="0.01" value="0.00" oninput="recalcProofTotal()" /></div>
+      <div><label>Miles</label><input id="pfMiles" type="number" step="0.1" value="0" /></div>
+      <div><label>Mileage Fee ($)</label><input id="pfMileFee" type="number" step="0.01" value="0.00" oninput="recalcProofTotal()" /></div>
+    </div>
+    <div class="grid-3">
+      <div><label>Bad Addr Fee ($)</label><input id="pfBadFee" type="number" step="0.01" value="0.00" oninput="recalcProofTotal()" /></div>
+      <div><label>Bad Addr Miles</label><input id="pfBadMiles" type="number" step="0.1" value="0" /></div>
+      <div><label>Bad Addr Mile ($)</label><input id="pfBadMileFee" type="number" step="0.01" value="0.00" oninput="recalcProofTotal()" /></div>
+    </div>
+    <div class="green" style="font-weight:800;margin:6px 0;">Total Itemized Fee: $<span id="pfTotal">0.00</span></div>
+
+    <div class="grid-2">
+      <div><label>Server Signature *</label><input id="pfSrvSig" value="${esc(state.user.fullName)}" /></div>
+      <div><label>Server Printed Name *</label><input id="pfSrvName" value="${esc(state.user.fullName)}" /></div>
+    </div>
+    <div id="pfRuleHint" class="orange" style="font-size:12px;font-weight:700;margin:6px 0;">${esc(detRule.formTitle)} • ${esc(detRule.statutoryAuthority)}${detRule.requiresNotaryByDefault ? " • Notary Required by Default" : ""}</div>
+    <label class="check-row"><input id="pfNotary" type="checkbox" ${detRule.requiresNotaryByDefault?'checked':''} /><span>Include Notary Jurat Block</span></label>
+    <label>Notary County &amp; State (if checked)</label><input id="pfNotaryPlace" placeholder="Ingham County, Michigan" />
+
+    <label>Field Notes</label><textarea id="pfNotes" placeholder="Describe delivery, recipient appearance, vehicle, or reason for nonservice..."></textarea>
+
+    <label class="check-row"><input id="pfRefused" type="checkbox" /><span>Recipient refused or unable to sign</span></label>
+    <input id="pfRefuseReason" placeholder="Reason if refused / unable to sign" />
+
+    <label>Recipient Touch Signature (Optional)</label>
+    <canvas id="pfSigCanvas" class="sig-box" width="520" height="135"></canvas>
+    <div class="row" style="justify-content:flex-end;margin-top:4px;">
+      <button type="button" class="btn-outline btn-sm" onclick="clearProofSig()">Clear Signature</button>
+    </div>
+
+    <div class="row" style="margin-top:14px;">
+      <button id="pfSubBtn" class="btn btn-green" style="flex:1;" onclick="submitFullProof('${j.id}')">Submit Proof + GPS Stamp</button>
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+  initProofSigPad();
+}
+
+function recalcProofTotal() {
+  const v = id => parseFloat(document.getElementById(id)?.value) || 0;
+  document.getElementById("pfTotal").textContent = fmtCur(v("pfSvcFee") + v("pfMileFee") + v("pfBadFee") + v("pfBadMileFee"));
+}
+function initProofSigPad() {
+  const c = document.getElementById("pfSigCanvas"); if (!c) return;
+  const ctx = c.getContext("2d");
+  const pos = e => {
+    const r = c.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) };
+  };
+  c.onpointerdown = e => { sigDrawing = true; sigHasInk = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+  c.onpointermove = e => { if (!sigDrawing) return; const p = pos(e); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  window.onpointerup = () => { sigDrawing = false; };
+}
+function clearProofSig() {
+  const c = document.getElementById("pfSigCanvas"); if (!c) return;
+  c.getContext("2d").clearRect(0, 0, c.width, c.height); sigHasInk = false;
+}
+
+function captureBrowserGps() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      p => res({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }),
+      () => res(null), { enableHighAccuracy: true, timeout: 6000 }
+    );
+  });
+}
+
+async function submitFullProof(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const file = document.getElementById("pfPhoto").files[0];
+  if (!file) return alert("Please attach or take a property photo before submitting proof.");
+  const btn = document.getElementById("pfSubBtn");
+  btn.disabled = true; btn.textContent = "Capturing GPS & Uploading...";
+
+  const gps = await captureBrowserGps();
+  const outcome = document.getElementById("pfOut").value;
+  const isServed = outcome === "SERVED";
+  const attemptNum = j.attempts.length + 1;
+  const nextStatus = isServed ? "SERVED" : (j.maxAttempts && attemptNum >= j.maxAttempts ? "UNSERVED" : "CLAIMED");
+  const nowIso = new Date().toISOString();
+  const pf = {
+    formTemplate: document.getElementById("pfTpl").value,
+    jurisdictionStateCode: document.getElementById("pfState").value,
+    includeNotaryBlock: document.getElementById("pfNotary").checked,
+    notaryCountyState: document.getElementById("pfNotaryPlace").value.trim(),
+    caseNumber: j.caseNumber, isServed,
+    serviceMethod: document.getElementById("pfMethod").value,
+    recipientName: j.recipientName, dateTimeOfService: nowDateTimeFormatted(),
+    placeOrAddress: `${j.streetAddress}, ${j.serviceArea}`, attachments: j.attachments,
+    serverCapacity: document.getElementById("pfCap").value,
+    serviceFee: fmtCur(document.getElementById("pfSvcFee").value),
+    serviceMiles: document.getElementById("pfMiles").value || "0",
+    serviceMileageFee: fmtCur(document.getElementById("pfMileFee").value),
+    incorrectAddressFee: fmtCur(document.getElementById("pfBadFee").value),
+    incorrectAddressMiles: document.getElementById("pfBadMiles").value || "0",
+    incorrectAddressMileageFee: fmtCur(document.getElementById("pfBadMileFee").value),
+    totalFee: document.getElementById("pfTotal").textContent,
+    serverSignature: document.getElementById("pfSrvSig").value.trim(),
+    serverPrintedName: document.getElementById("pfSrvName").value.trim(),
+    includeAcknowledgment: sigHasInk,
+    ackSignature: sigHasInk ? document.getElementById("pfSigCanvas").toDataURL("image/png") : "",
+    recipientRefusedOrUnableToSign: document.getElementById("pfRefused").checked,
+    recipientNoSignReason: document.getElementById("pfRefuseReason").value.trim(),
+    gpsLatitude: gps?.lat ?? null, gpsLongitude: gps?.lon ?? null,
+    gpsAccuracyMeters: gps?.acc ?? null, gpsTimestamp: nowIso
+  };
+  const notes = document.getElementById("pfNotes").value.trim();
+
+  try {
+    await uploadProofRecord(j, attemptNum, outcome, nextStatus, pf, notes, file);
+    closeModal(); showOk(`Attempt #${attemptNum} (${outcome}) uploaded with GPS!`); refreshData();
+  } catch {
+    const queueItem = {
+      queueId: `${j.id}_${attemptNum}_${Date.now()}`,
+      jobId: j.id, attemptNum, outcome, nextStatus, pf, notes,
+      photoBlob: file, photoName: file.name || "proof.jpg"
+    };
+    await idbPutQueueItem(queueItem);
+    state.offlineQueue = await idbGetAllQueue();
+    closeModal(); showAlert(`Offline — saved Attempt #${attemptNum} + photo for ${j.id}. Auto-syncs when signal returns.`);
+    renderApp();
+  }
+}
+
+async function uploadProofRecord(j, attemptNum, outcome, nextStatus, pf, notes, file) {
+  let photoUrl = "";
+  if (file) {
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const path = `${j.id}/attempt_${attemptNum}_${Date.now()}.${ext}`;
+    const { error: uErr } = await sb.storage.from("proof-photos").upload(path, file, { upsert: true });
+    if (uErr) throw uErr;
+    photoUrl = sb.storage.from("proof-photos").getPublicUrl(path).data.publicUrl;
+  }
+  const { error: aErr } = await sb.from("service_attempts").insert({
+    job_id: j.id, server_id: state.user.id, attempt_number: attemptNum, outcome,
+    photo_url: photoUrl, field_notes: notes, proof_form_json: JSON.stringify(pf),
+    latitude: pf.gpsLatitude, longitude: pf.gpsLongitude,
+    gps_accuracy_meters: pf.gpsAccuracyMeters, gps_captured_at: pf.gpsTimestamp
+  });
+  if (aErr) throw aErr;
+  const upd = { audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Submitted Attempt #${attemptNum} (${outcome})`) };
+  if (nextStatus !== "CLAIMED") upd.status = nextStatus;
+  await sb.from("process_jobs").update(upd).eq("id", j.id);
+}
+
+async function flushOfflineQueue(silent = false) {
+  const q = await idbGetAllQueue();
+  state.offlineQueue = q;
+  if (!q.length || !navigator.onLine) return;
+  let synced = 0;
+  for (const item of q) {
+    const j = state.jobs.find(x => x.id === item.jobId) || { id: item.jobId, auditLog: [] };
+    const fileObj = item.photoBlob ? new File([item.photoBlob], item.photoName || "proof.jpg", { type: item.photoBlob.type || "image/jpeg" }) : null;
+    try {
+      await uploadProofRecord(j, item.attemptNum, item.outcome, item.nextStatus, item.pf, item.notes, fileObj);
+      await idbDeleteQueueItem(item.queueId);
+      synced++;
+    } catch { break; }
+  }
+  state.offlineQueue = await idbGetAllQueue();
+  if (synced > 0) { showOk(`Synced ${synced} offline proof(s) + photos to cloud!`); refreshData(true); }
+  else if (!silent) showErr("Still offline — could not sync yet.");
+}
+
+// =========================================================================
+// PRINTABLE PROOF SUMMARY, DUE DILIGENCE & BATCH INVOICE MODALS
+// =========================================================================
+function openProofSummaryModal(jobId, idx) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const log = j?.attempts[idx];
+  if (!log) return;
+  const f = log.proofForm || {};
+  const rule = ruleForCode(f.jurisdictionStateCode);
+  const title = f.stateFormTitle || rule.formTitle;
+  const formattedTxt = buildFormattedProofText(j, log);
+  openModal(`
+    <div id="printArea" class="paper-sheet">
+      <h3>${esc(title)} (${esc(rule.formCode)})</h3>
+      <div style="text-align:center;font-size:11.5px;margin-bottom:8px;">${esc(rule.statutoryAuthority)} • ${esc(rule.defaultCapacityNote)}</div>
+      <table>
+        <tr><th>Case No.</th><td>${esc(f.caseNumber || j.caseNumber)}</td><th>Outcome</th><td>${esc(log.outcome)}</td></tr>
+        <tr><th>Recipient</th><td>${esc(f.recipientName || j.recipientName)}</td><th>Date / Time</th><td>${esc(f.dateTimeOfService)}</td></tr>
+        <tr><th>Address</th><td colspan="3">${esc(f.placeOrAddress)}</td></tr>
+        <tr><th>Method</th><td>${esc(f.serviceMethod || 'N/A')}</td><th>GPS / UTC</th><td>${f.gpsLatitude ? `${Number(f.gpsLatitude).toFixed(5)}, ${Number(f.gpsLongitude).toFixed(5)}` : 'N/A'} (${esc(f.gpsTimestamp)})</td></tr>
+        <tr><th>Fees</th><td colspan="3">Service: $${esc(f.serviceFee)} | Mileage: $${esc(f.serviceMileageFee)} (${esc(f.serviceMiles)} mi) | Bad Addr: $${esc(f.incorrectAddressFee)} | <strong>Total: $${esc(f.totalFee)}</strong></td></tr>
+      </table>
+      <p style="margin-top:8px;">${esc(rule.declarationText)}</p>
+      <p style="margin-top:10px;"><strong>Server Signature:</strong> ${esc(f.serverSignature)} &nbsp;&nbsp; <strong>Printed Name:</strong> ${esc(f.serverPrintedName)}</p>
+      ${f.ackSignature && f.ackSignature.startsWith("data:image") ? `<div style="margin-top:8px;"><strong>Recipient Signature:</strong><br/><img src="${f.ackSignature}" style="max-height:60px;background:#222;border-radius:4px;" /></div>` : ""}
+      ${f.includeNotaryBlock ? `<div style="margin-top:12px;border-top:1px solid #000;padding-top:8px;"><strong>NOTARY PUBLIC:</strong> Subscribed and sworn before me in ${esc(f.notaryCountyState || '____________')} on ____________. Notary Signature: ____________________</div>` : ""}
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn" onclick="window.print()">Print Proof Sheet</button>
+      <button class="btn-outline" onclick="downloadTextPdf('Proof_${esc(j.caseNumber)}_${esc(j.id)}.pdf', buildFormattedProofText(state.jobs.find(x=>x.id==='${j.id}'), state.jobs.find(x=>x.id==='${j.id}').attempts[${idx}]))">Download Proof PDF</button>
+      <button class="btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+function openDueDiligenceModal(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  if (!j) return;
+  const windows = [...new Set(j.attempts.map(a => classifyTimeWindow(a.proofForm.dateTimeOfService)))];
+  const report = [
+    "========================================",
+    "AFFIDAVIT OF DUE DILIGENCE",
+    "========================================",
+    `Agency:      ${state.user.fullName}`,
+    `Job / Case:  ${j.id} • Court Case #${j.caseNumber}`,
+    `Respondent:  ${j.recipientName}`,
+    `Address:     ${j.streetAddress}, ${j.serviceArea}`,
+    `ATTEMPTS:    ${j.attempts.length} | WINDOWS: ${windows.join(", ")}`,
+    "========================================",
+    ...j.attempts.map(a => `Attempt #${a.attemptNumber} — ${a.outcome} [${classifyTimeWindow(a.proofForm.dateTimeOfService)}]\n  Date/Time: ${a.proofForm.dateTimeOfService}\n  Server: ${a.proofForm.serverPrintedName}\n  GPS: ${a.proofForm.gpsLatitude || 'N/A'}, ${a.proofForm.gpsLongitude || 'N/A'}\n  Notes: ${a.notes || 'None'}\n----------------------------------------`),
+    "I declare under penalty of perjury that diligent efforts were made to effect personal service."
+  ].join("\n");
+
+  openModal(`
+    <h2>Affidavit of Due Diligence • ${esc(j.id)}</h2>
+    <div class="pre-box" id="ddReportBox">${esc(report)}</div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn" onclick="downloadTextPdf('Due_Diligence_${esc(j.caseNumber)}_${esc(j.id)}.pdf', document.getElementById('ddReportBox').textContent)">Download PDF</button>
+      <button class="btn-outline" onclick="navigator.clipboard.writeText(document.getElementById('ddReportBox').textContent);showOk('Copied!')">Copy</button>
+      <button class="btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+const biState = {
+  firm: "ALL",
+  invNum: "",
+  invDate: "",
+  terms: "Net 15",
+  dueDate: "",
+  billTo: "",
+  email: "",
+  matter: "",
+  instructions: "",
+  methods: ["ACH / Bank Transfer", "Check"],
+  links: []
+};
+
+function openBatchInvoiceModal() {
+  const u = state.user;
+  const closed = state.jobs.filter(isJobClosed);
+  const uninv = closed.filter(j => !j.isInvoiced);
+  biState.firm = "ALL";
+  biState.invNum = `INV-${new Date().getFullYear()}-001`;
+  biState.invDate = todayFormatted(0);
+  biState.terms = u.defaultPaymentTerms || "Net 15";
+  biState.dueDate = todayFormatted(15);
+  biState.billTo = "";
+  biState.email = uninv.find(j => j.clientEmail)?.clientEmail || "";
+  biState.matter = "";
+  biState.instructions = `Make checks payable to ${u.fullName} or remit via invoice/ACH.`;
+  biState.methods = ["ACH / Bank Transfer", "Check"];
+  biState.links = [];
+  if (isValidHttpsUrl(u.squarePaymentUrl) && u.squarePaymentUrl) biState.links.push("Square");
+  if (isValidHttpsUrl(u.paypalPaymentUrl) && u.paypalPaymentUrl) biState.links.push("PayPal");
+  if (isValidHttpsUrl(u.stripePaymentUrl) && u.stripePaymentUrl) biState.links.push("Stripe");
+  renderBatchInvoiceModal();
+}
+
+function getBatchInvoiceData() {
+  const u = state.user;
+  const closed = state.jobs.filter(isJobClosed);
+  const firms = [...new Set(closed.map(j => (j.clientFirmName || "").trim()).filter(Boolean))].sort();
+  const billable = closed.filter(j => !j.isInvoiced && (biState.firm === "ALL" || (j.clientFirmName || "").toLowerCase() === biState.firm.toLowerCase()));
+  const savedLinks = [];
+  if (isValidHttpsUrl(u.squarePaymentUrl) && u.squarePaymentUrl) savedLinks.push(["Square", u.squarePaymentUrl.trim()]);
+  if (isValidHttpsUrl(u.paypalPaymentUrl) && u.paypalPaymentUrl) savedLinks.push(["PayPal", u.paypalPaymentUrl.trim()]);
+  if (isValidHttpsUrl(u.stripePaymentUrl) && u.stripePaymentUrl) savedLinks.push(["Stripe", u.stripePaymentUrl.trim()]);
+  const activeLinks = savedLinks.filter(([p]) => biState.links.includes(p));
+  const grand = billable.reduce((s,j) => s + jobBillableAmt(j), 0);
+
+  const text = [
+    "========================================",
+    "PROCESS SERVICE CLIENT INVOICE",
+    "========================================",
+    `Agency: ${u.fullName}`,
+    u.agencyAddress ? `Addr:   ${u.agencyAddress}` : "",
+    u.licenseNumber ? `Lic #:  ${u.licenseNumber}` : "",
+    u.email ? `Email:  ${u.email}` : "",
+    u.phoneNumber ? `Phone:  ${u.phoneNumber}` : "",
+    "----------------------------------------",
+    `Invoice #:      ${biState.invNum || 'INV-001'}`,
+    `Invoice Date:   ${biState.invDate}`,
+    `Terms:          ${biState.terms}`,
+    `Due Date:       ${biState.dueDate}`,
+    biState.billTo ? `Bill To:        ${biState.billTo}` : "",
+    biState.matter ? `Matter / Ref:   ${biState.matter}` : "",
+    biState.methods.length ? `Pay Methods:    ${biState.methods.join(", ")}` : "",
+    "========================================",
+    ...billable.map(j => `${j.id} | Court Case: ${j.caseNumber} | Outcome: ${j.status}\n  Party Served: ${j.recipientName}\n  Service Addr: ${j.streetAddress}, ${j.serviceArea}\n  Attempts: ${j.attempts.length} | Line Total: $${fmtCur(jobBillableAmt(j))}\n----------------------------------------`),
+    `TOTAL JOBS BILLED: ${billable.length}`,
+    `TOTAL AMOUNT DUE:  $${fmtCur(grand)}`,
+    activeLinks.length ? "\n[Invoice Payment Links]\n" + activeLinks.map(([p,url]) => `${p}: ${url}`).join("\n") : "",
+    biState.methods.length ? `ACCEPTED PAYMENT METHODS: ${biState.methods.join(", ")}` : "",
+    biState.instructions ? `\nPayment Instructions:\n${biState.instructions}` : ""
+  ].filter(Boolean).join("\n");
+
+  const csvHeader = "InvoiceNumber,InvoiceDate,Terms,DueDate,PaymentMethods,PaymentLinks,ClientFirm,MatterRef,JobId,CaseNumber,Outcome,RecipientName,StreetAddress,ServiceArea,Attempts,BillableAmount";
+  const cEsc = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+  const csvRows = billable.map(j => [
+    biState.invNum, biState.invDate, biState.terms, biState.dueDate,
+    biState.methods.join(" | "), activeLinks.map(([p,url])=>`${p}: ${url}`).join(" | "),
+    biState.billTo || j.clientFirmName, biState.matter || j.clientMatterRef,
+    j.id, j.caseNumber, j.status, j.recipientName, j.streetAddress, j.serviceArea,
+    j.attempts.length, fmtCur(jobBillableAmt(j))
+  ].map(cEsc).join(","));
+
+  return { firms, billable, savedLinks, activeLinks, text, csv: [csvHeader, ...csvRows].join("\n") };
+}
+
+function renderBatchInvoiceModal() {
+  const { firms, billable, savedLinks, text } = getBatchInvoiceData();
+  const allMethods = ["ACH / Bank Transfer", "Check", "Credit / Debit Card", "Wire", "Zelle / CashApp"];
+
+  openModal(`
+    <h2>Client Billing &amp; Batch Invoice Export (${billable.length} Ready)</h2>
+    ${firms.length ? `
+      <label>Batch Filter by Law Firm / Client:</label>
+      <div class="tabs">
+        <button class="chip soft ${biState.firm==='ALL'?'active':''}" onclick="biState.firm='ALL';biState.billTo='';renderBatchInvoiceModal()">All Firms</button>
+        ${firms.map(f => `<button class="chip soft ${biState.firm===f?'active':''}" onclick="biState.firm='${esc(f)}';biState.billTo='${esc(f)}';renderBatchInvoiceModal()">${esc(f)}</button>`).join("")}
+      </div>` : ""}
+    <div class="grid-2">
+      <div><label>Invoice #</label><input value="${esc(biState.invNum)}" oninput="biState.invNum=this.value;refreshBiPreview()" /></div>
+      <div><label>Invoice Date</label><input value="${esc(biState.invDate)}" oninput="biState.invDate=this.value;refreshBiPreview()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Terms</label><input value="${esc(biState.terms)}" oninput="biState.terms=this.value;refreshBiPreview()" /></div>
+      <div><label>Due Date</label><input value="${esc(biState.dueDate)}" oninput="biState.dueDate=this.value;refreshBiPreview()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Bill To (Law Firm / Client)</label><input value="${esc(biState.billTo)}" oninput="biState.billTo=this.value;refreshBiPreview()" /></div>
+      <div><label>Client Email</label><input type="email" value="${esc(biState.email)}" oninput="biState.email=this.value" /></div>
+    </div>
+    <label>Client Matter / File # (Optional)</label>
+    <input value="${esc(biState.matter)}" oninput="biState.matter=this.value;refreshBiPreview()" />
+
+    ${savedLinks.length ? `
+      <label>Payment Link(s) Accepted on THIS Invoice (Tap to toggle):</label>
+      <div class="tabs">
+        ${savedLinks.map(([p]) => `<button class="chip ${biState.links.includes(p)?'active':''}" onclick="toggleBiArr('links','${p}')">${p}</button>`).join("")}
+      </div>` : ""}
+
+    <label>Accepted Payment Methods:</label>
+    <div class="tabs">
+      ${allMethods.map(m => `<button class="chip ${biState.methods.includes(m)?'active':''}" onclick="toggleBiArr('methods','${m}')">${m}</button>`).join("")}
+    </div>
+
+    <label>Payment Instructions</label>
+    <input value="${esc(biState.instructions)}" oninput="biState.instructions=this.value;refreshBiPreview()" />
+
+    <div class="pre-box" id="biPreviewBox" style="margin-top:8px;">${esc(text)}</div>
+
+    <div class="row" style="margin-top:12px;">
+      <button class="btn btn-green btn-sm" ${!billable.length?'disabled':''} onclick="sendBatchInvoiceEmail()">Send Invoice to Client</button>
+      <button class="btn btn-sm" ${!billable.length?'disabled':''} onclick="exportBatchInvoicePdf()">Download PDF</button>
+      <button class="btn-outline btn-sm" ${!billable.length?'disabled':''} onclick="exportBatchInvoiceCsv()">Download CSV</button>
+      <button class="btn-outline white btn-sm" ${!billable.length?'disabled':''} onclick="copyBatchInvoiceText()">Copy Text</button>
+      <button class="btn-outline green btn-sm" ${!billable.length?'disabled':''} onclick="markBatchInvoiced()">Mark All ${billable.length} Invoiced</button>
+      <button class="btn-outline btn-sm" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+function toggleBiArr(key, val) {
+  const arr = biState[key];
+  const idx = arr.indexOf(val);
+  if (idx >= 0) { if (key !== "methods" || arr.length > 1) arr.splice(idx, 1); }
+  else arr.push(val);
+  renderBatchInvoiceModal();
+}
+function refreshBiPreview() {
+  const box = document.getElementById("biPreviewBox");
+  if (box) box.textContent = getBatchInvoiceData().text;
+}
+async function recordBiLinks(billable, activeLinks) {
+  const summary = activeLinks.length ? activeLinks.map(([p,u]) => `${p}: ${u}`).join("\n") : "None";
+  for (const j of billable) {
+    await sb.from("process_jobs").update({
+      audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Invoice ${biState.invNum} payment links: ${summary}`)
+    }).eq("id", j.id);
+  }
+}
+async function sendBatchInvoiceEmail() {
+  const { billable, activeLinks, text } = getBatchInvoiceData();
+  if (!biState.email.includes("@")) return showErr("Enter a valid client email.");
+  const { error } = await sb.functions.invoke("notify-client-status", {
+    body: {
+      clientEmail: biState.email.trim(), employerEmail: "", notifyEmployerOnly: false,
+      clientFirmName: biState.billTo || "Client", agencyName: state.user.fullName,
+      statusLabel: `Client Invoice (${biState.invNum})`, customSubject: `[${state.user.fullName}] Invoice ${biState.invNum}`, notes: text
+    }
+  });
+  if (error) return showErr(error.message);
+  await recordBiLinks(billable, activeLinks);
+  await markBatchInvoiced();
+  showOk("Invoice emailed to " + biState.email + "!");
+}
+async function exportBatchInvoicePdf() {
+  const { billable, activeLinks, text } = getBatchInvoiceData();
+  const base = (biState.invNum || "INV").replace(/[^A-Za-z0-9_-]/g, "_");
+  downloadTextPdf(`${base}.pdf`, text);
+  await recordBiLinks(billable, activeLinks);
+}
+async function exportBatchInvoiceCsv() {
+  const { billable, activeLinks, csv } = getBatchInvoiceData();
+  const base = (biState.invNum || "INV").replace(/[^A-Za-z0-9_-]/g, "_");
+  downloadFile(`${base}.csv`, csv, "text/csv");
+  await recordBiLinks(billable, activeLinks);
+}
+async function copyBatchInvoiceText() {
+  const { billable, activeLinks, text } = getBatchInvoiceData();
+  navigator.clipboard.writeText(text);
+  await recordBiLinks(billable, activeLinks);
+  showOk("Invoice copied to clipboard!");
+}
+async function markBatchInvoiced() {
+  const { billable, activeLinks } = getBatchInvoiceData();
+  const now = new Date().toISOString();
+  for (const j of billable) {
+    await sb.from("process_jobs").update({ is_invoiced: true, invoiced_at: now }).eq("id", j.id);
+  }
+  await recordBiLinks(billable, activeLinks);
+  closeModal(); showOk(`Marked ${billable.length} job(s) as Invoiced!`); refreshData();
+}
+
+function openMarkPaidModal(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  openModal(`
+    <h2>Mark Invoice Paid • ${esc(j.id)}</h2>
+    <p class="green" style="font-weight:700;margin-bottom:8px;">Invoice #${formatInvNum(j)} • Amount: $${fmtCur(jobBillableAmt(j))}</p>
+    <label>Payment Method *</label>
+    <select id="mpMethod"><option>ACH / Bank Transfer</option><option>Check</option><option>Credit / Debit Card</option><option>Wire</option><option>Other</option></select>
+    <label>Payment Description (Check #, Ref #, Notes) *</label>
+    <input id="mpDesc" required />
+    <div class="row" style="margin-top:12px;">
+      <button class="btn btn-green" style="flex:1;" onclick="confirmClientPaid('${j.id}')">Confirm Paid &amp; Notify Agency</button>
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+async function confirmClientPaid(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
+  const method = document.getElementById("mpMethod").value;
+  const desc = document.getElementById("mpDesc").value.trim();
+  if (!desc) return alert("Enter a payment reference or note.");
+  const { error } = await sb.from("process_jobs").update({
+    is_paid: true, paid_at: new Date().toISOString(),
+    audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Client marked invoice PAID via ${method} — ${desc}`)
+  }).eq("id", jobId);
+  if (error) return showErr(error.message);
+  closeModal(); showOk("Marked invoice PAID!"); refreshData();
+}
+
+// =========================================================================
+// TEAM, SETTINGS & OWNER ACTIONS
+// =========================================================================
+function openCreateTeamModal(role) {
+  openModal(`
+    <h2>Create ${role.replace("_"," ")} Account</h2>
+    <form onsubmit="submitCreateTeam(event,'${role}')">
+      <label>Full Name *</label><input id="ctName" required />
+      <label>Login Email *</label><input id="ctEmail" type="email" required />
+      <label>Mobile Phone *</label><input id="ctPhone" type="tel" required />
+      <label>Initial Password (6+ chars) *</label><input id="ctPass" type="password" minlength="6" required />
+      ${role === 'SERVER' ? `<label>Assigned Area (City, State) *</label><input id="ctArea" required placeholder="Lansing, MI" />` : ""}
+      <div class="row" style="margin-top:12px;">
+        <button id="ctBtn" type="submit" class="btn" style="flex:1;">Create Account</button>
+        <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  `);
+}
+async function submitCreateTeam(e, role) {
+  e.preventDefault();
+  const btn = document.getElementById("ctBtn"); btn.disabled = true; btn.textContent = "Creating...";
+  const { error } = await sb.functions.invoke("create-server-account", {
+    body: {
+      fullName: document.getElementById("ctName").value.trim(),
+      email: document.getElementById("ctEmail").value.trim(),
+      phoneNumber: document.getElementById("ctPhone").value.trim(),
+      password: document.getElementById("ctPass").value,
+      assignedArea: document.getElementById("ctArea")?.value.trim() || (role === "CLIENT" ? "Client Portal" : "All Areas"),
+      role
+    }
+  });
+  if (error) { btn.disabled = false; btn.textContent = "Create Account"; return showErr(error.message); }
+  closeModal(); showOk(`Created ${role} account!`); refreshData();
+}
+
+async function toggleAccountActive(id) {
+  const a = state.accounts.find(x => x.id === id);
+  const { error } = await sb.from("profiles").update({ is_active: !a.isActive }).eq("id", id);
+  if (error) return showErr(error.message);
+  refreshData();
+}
+async function confirmDeleteAccount(id) {
+  if (!confirm("Permanently deactivate and delete this account?")) return;
+  const { error } = await sb.functions.invoke("delete-server-account", { body: { userId: id } });
+  if (error) return showErr(error.message);
+  if (id === state.user.id) signOut(); else { showOk("Account deleted."); refreshData(); }
+}
+async function toggleClientProvider(empId, add) {
+  const cur = new Set(state.selectedServiceProviders.map(p => p.id));
+  if (add) cur.add(empId); else cur.delete(empId);
+  const arr = [...cur];
+  state.clientSelectedProviderIds[state.user.id] = arr;
+  await sb.from("profiles").update({ selected_employer_id: arr.length ? JSON.stringify(arr) : null }).eq("id", state.user.id);
+  await refreshData();
+}
+async function switchAgencyPlan(tier) {
+  const { error } = await sb.from("profiles").update({ subscription_tier: tier }).eq("id", state.user.id);
+  if (error) return showErr(error.message);
+  showOk("Switched agency plan to " + tier + "!"); refreshData();
+}
+async function saveAgencyBranding() {
+  const sq = document.getElementById("setSq").value.trim();
+  const pp = document.getElementById("setPp").value.trim();
+  const st = document.getElementById("setSt").value.trim();
+  if (!isValidHttpsUrl(sq) || !isValidHttpsUrl(pp) || !isValidHttpsUrl(st)) return showErr("Payment links must start with https:// or be blank.");
+  const { error } = await sb.from("profiles").update({
+    server_pay_mode: document.getElementById("setPayMode").value,
+    server_pay_value: parseFloat(document.getElementById("setPayVal").value) || 0,
+    agency_address: document.getElementById("setAddr").value.trim(),
+    license_number: document.getElementById("setLic").value.trim(),
+    default_payment_terms: document.getElementById("setTerms").value.trim() || "Net 15",
+    square_payment_url: sq, paypal_payment_url: pp, stripe_payment_url: st
+  }).eq("id", state.user.id);
+  if (error) return showErr(error.message);
+  showOk("Agency branding & server pay split saved!"); refreshData();
+}
+async function toggleAcceptingJobs(accepting) {
+  const target = state.user.role === "EMPLOYER" ? state.user.id : (state.user.ownerId || state.user.id);
+  state.employerAcceptingNewJobs[target] = accepting;
+  await sb.from("profiles").update({ accepting_new_jobs: accepting }).eq("id", target);
+  showOk(accepting ? "Agency is accepting new client quotes." : "Agency hidden from new clients.");
+}
+async function saveAccountDetails() {
+  const { error } = await sb.from("profiles").update({
+    company_name: document.getElementById("accComp").value.trim(),
+    email: document.getElementById("accEmail").value.trim(),
+    phone_number: document.getElementById("accPhone").value.trim()
+  }).eq("id", state.user.id);
+  if (error) return showErr(error.message);
+  showOk("Account details updated!"); refreshData();
+}
+async function saveOwnPassword() {
+  const p1 = document.getElementById("pw1").value.trim();
+  const p2 = document.getElementById("pw2").value.trim();
+  if (p1.length < 6 || p1 !== p2) return showErr("Passwords must match and be 6+ characters.");
+  const { error } = await sb.auth.updateUser({ password: p1 });
+  if (error) return showErr(error.message);
+  showOk("Password updated!");
+}
+
+async function saveMasterSettings() {
+  const sq = document.getElementById("owSq").value.trim();
+  const pp = document.getElementById("owPp").value.trim();
+  const st = document.getElementById("owSt").value.trim();
+  if (!isValidHttpsUrl(sq) || !isValidHttpsUrl(pp) || !isValidHttpsUrl(st)) return showErr("Owner payment links must start with https:// or be blank.");
+  const payload = {
+    platform_fee_percent: parseFloat(document.getElementById("owFeePct").value) || 5.0,
+    platform_fee_cap: parseFloat(document.getElementById("owFeeCap").value) || 4.0,
+    high_value_tier_fee_percent: parseFloat(document.getElementById("owHighPct").value) || 3.0,
+    growth_monthly_price: parseFloat(document.getElementById("owGrowth").value) || 47.0,
+    unlimited_monthly_price: parseFloat(document.getElementById("owUnlim").value) || 175.0,
+    global_banner_text: document.getElementById("owBanner").value.trim(),
+    maintenance_mode: document.getElementById("owMaint").checked,
+    square_payment_url: sq, paypal_payment_url: pp, stripe_payment_url: st,
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await sb.from("platform_settings").update(payload).eq("id", 1);
+  if (error) return showErr(error.message);
+  await syncPlatformSettingsAndRole(state.user.id, state.user.email);
+  showOk("Master platform settings saved to Supabase!"); renderApp();
+}
+
+async function toggleFreeTester(empId, enabled) {
+  const { error } = await sb.from("profiles").update({ is_free_testing: enabled }).eq("id", empId);
+  if (error) return showErr(error.message);
+  showOk(enabled ? "Granted FREE testing access!" : "Restored standard billing."); refreshData();
+}
+
+async function syncMonthlyRollupInvoices() {
+  const s = state.platformSettings;
+  const monthKey = currentBillingMonthKey();
+  const emps = state.accounts.filter(a => isOriginalEmployer(a) && a.isActive && !isAgencyFreeTesting(a));
+  const links = [];
+  if (s.squarePaymentUrl.startsWith("https://")) links.push({ name: "Square", url: s.squarePaymentUrl });
+  if (s.paypalPaymentUrl.startsWith("https://")) links.push({ name: "PayPal", url: s.paypalPaymentUrl });
+  if (s.stripePaymentUrl.startsWith("https://")) links.push({ name: "Stripe", url: s.stripePaymentUrl });
+
+  for (const emp of emps) {
+    const tier = emp.subscriptionTier || "PAY_AS_YOU_GO";
+    const closed = state.jobs.filter(j => isJobClosed(j) && state.jobEmployerById[j.id] === emp.id);
+    let base = 0, fees = 0;
+    if (tier === "UNLIMITED") {
+      base = s.unlimitedMonthlyPrice;
+      closed.forEach(j => fees += calculatePlatformFee(jobBillableAmt(j), s, true, false));
+    } else if (tier === "GROWTH") {
+      base = s.growthMonthlyPrice;
+      closed.forEach((j, idx) => fees += calculateGrowthServeFee(idx + 1, jobBillableAmt(j), s, false));
+    } else {
+      closed.forEach(j => fees += calculatePlatformFee(jobBillableAmt(j), s, false, false));
+    }
+    const total = Math.round((base + fees) * 100) / 100;
+    if (total <= 0) continue;
+    const cycleKey = `${emp.id}_${tier}_${monthKey}`;
+    const invNum = `${tier==='PAY_AS_YOU_GO'?'PAYG':'SUB'}-${monthKey.replace('-','')}-${emp.id.slice(-4).toUpperCase()}`;
+    await sb.from("agency_subscription_invoices").upsert({
+      id: `inv_${emp.id}_${tier}_${monthKey}`, invoice_number: invNum, billing_cycle_key: cycleKey,
+      employer_id: emp.id, employer_name: emp.fullName, agency_name: emp.fullName,
+      employer_email: emp.email, employer_phone: emp.phoneNumber, plan_tier: tier,
+      plan_label: `${tier} Monthly Roll-Up (${closed.length} serves)`, amount_due: total,
+      created_at: todayFormatted(0), due_date: todayFormatted(15), payment_terms: "Net 15",
+      payment_methods_json: JSON.stringify(["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]),
+      payment_links_json: JSON.stringify(links),
+      payment_instructions: `Monthly roll-up invoice for PROCESS SERVE PRO (${monthKey}).`, status: "UNPAID"
+    });
+  }
+  await loadSubInvoices();
+  showOk("Synced monthly roll-up invoices for all active PAYG, Growth & Unlimited agencies!");
+  renderApp();
+}
+
+async function saveAndEmailSubInvoice(invId) {
+  const inv = state.subscriptionInvoices.find(i => i.id === invId);
+  const inst = document.getElementById("owInvInst").value.trim();
+  await sb.from("agency_subscription_invoices").update({ payment_instructions: inst }).eq("id", invId);
+  if (inv.employerEmail && inv.employerEmail.includes("@")) {
+    await sb.functions.invoke("notify-client-status", {
+      body: {
+        clientEmail: inv.employerEmail, employerEmail: "", notifyEmployerOnly: false,
+        clientFirmName: inv.agencyName, agencyName: "PROCESS SERVE PRO",
+        statusLabel: `Monthly Invoice (${inv.invoiceNumber})`,
+        customSubject: `[PROCESS SERVE PRO] Monthly Invoice ${inv.invoiceNumber} — $${fmtCur(inv.amountDue)}`,
+        notes: `Invoice ${inv.invoiceNumber}\nPlan: ${inv.planLabel}\nTotal Due: $${fmtCur(inv.amountDue)}\nDue: ${inv.dueDate}\n${inst}`
+      }
+    });
+  }
+  await loadSubInvoices(); showOk(`Saved & emailed ${inv.invoiceNumber}!`); renderApp();
+}
+
+async function toggleSubInvoicePaid(invId) {
+  const inv = state.subscriptionInvoices.find(i => i.id === invId);
+  const next = inv.status === "PAID" ? "UNPAID" : "PAID";
+  await sb.from("agency_subscription_invoices").update({ status: next, paid_at: next === "PAID" ? todayFormatted(0) : "" }).eq("id", invId);
+  await loadSubInvoices(); showOk(`Marked ${inv.invoiceNumber} as ${next}!`); renderApp();
+}
+
+// =========================================================================
+// BOOTSTRAP
+// =========================================================================
+(async function boot() {
+  await syncPlatformSettingsAndRole(null, null);
+  renderSignupPlans();
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) await onAuthenticated(session.user);
+})();
+</script>
+</body>
+</html>
