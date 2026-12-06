@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features & Workflows — Process Server GPS Field Proof App & Dispatch Software | PROCESS SERVE PRO</title>
+  <meta name="description" content="Explore PROCESS SERVE PRO: Process Server GPS field proof app with offline sync, 50-state Affidavit of Service generator, agency dispatch software, and client billing." />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #0a0a0b;
+      color: #ffffff;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+
+    /* Top Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 10, 11, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #222226;
+    }
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-decoration: none;
+    }
+    .brand span { color: #ff5f1f; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: #c8c8d0;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #ff5f1f; font-weight: 700; }
+
+    /* Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 44px 24px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      background: #141416;
+      border: 1px solid #2a2a2e;
+      border-top: 4px solid #ff5f1f;
+      border-radius: 16px;
+      padding: 42px 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      margin-bottom: 36px;
+    }
+    .tag {
+      display: inline-block;
+      background: rgba(255, 95, 31, 0.16);
+      color: #ff5f1f;
+      border: 1px solid #ff5f1f;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    h1 span { color: #ff5f1f; }
+    .hero-sub {
+      color: #b5b5be;
+      font-size: 16px;
+      max-width: 740px;
+      margin-bottom: 26px;
+    }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-drive {
+      display: inline-block;
+      background: #ff5f1f;
+      color: #0a0a0b;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      padding: 14px 24px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 24px rgba(255, 95, 31, 0.35);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-drive:hover {
+      background: #ff733b;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      display: inline-block;
+      background: #1c1c1f;
+      color: #ffffff;
+      border: 1px solid #34343a;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      padding: 14px 20px;
+      border-radius: 8px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: #ff5f1f;
+      color: #ff5f1f;
+    }
+    .drive-note {
+      margin-top: 12px;
+      color: #b5b5be;
+      font-size: 13px;
+    }
+
+    /* Sections & Cards */
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .section-title span { color: #ff5f1f; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: #141416;
+      border: 1px solid #26262b;
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .card p {
+      color: #b5b5be;
+      font-size: 14px;
+    }
+    .card-link {
+      margin-top: auto;
+      color: #ff5f1f;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .card-link:hover { text-decoration: underline; }
+
+    /* Panels & Steps */
+    .panel {
+      background: #141416;
+      border: 1px solid #26262b;
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 28px;
+      scroll-margin-top: 84px;
+    }
+    .steps {
+      background: #1c1c1f;
+      border: 1px solid #2c2c31;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 14px;
+      color: #c8c8d0;
+    }
+    .steps div { margin-bottom: 10px; }
+    .steps div:last-child { margin-bottom: 0; }
+    strong { color: #ffffff; }
+
+    /* Legal & Long-Form Blocks */
+    .legal-meta {
+      color: #9e9ea8;
+      font-size: 13px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #26262b;
+    }
+    .legal-meta a, .inline-link {
+      color: #ff5f1f;
+      text-decoration: none;
+    }
+    .legal-meta a:hover, .inline-link:hover { text-decoration: underline; }
+    .legal-block {
+      margin-bottom: 22px;
+    }
+    .legal-block:last-child { margin-bottom: 0; }
+    .legal-block h2, .legal-block h3 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #ff5f1f;
+      margin-bottom: 8px;
+    }
+    .legal-block p {
+      color: #c8c8d0;
+      font-size: 14.5px;
+      margin-bottom: 8px;
+    }
+    .legal-block p:last-child { margin-bottom: 0; }
+    .legal-block ul {
+      margin: 6px 0 8px 20px;
+      color: #c8c8d0;
+      font-size: 14.5px;
+    }
+    .legal-block li { margin-bottom: 6px; }
+    .legal-caps {
+      background: #1c1c1f;
+      border-left: 3px solid #ff5f1f;
+      padding: 14px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #e4e4ea;
+      margin-top: 8px;
+    }
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .state-pill {
+      background: #1c1c1f;
+      border: 1px solid #2c2c31;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #d4d4dc;
+      text-align: center;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid #222226;
+      padding-top: 28px;
+      margin-top: 20px;
+      color: #9e9ea8;
+      font-size: 13.5px;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: #c8c8d0;
+    }
+    .footer-links a:hover { color: #ff5f1f; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">PROCESS SERVE <span>PRO</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html" class="active">Features &amp; Workflows</a>
+        <a href="states.html">50-State Guides</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <div class="tag">Features &amp; Workflows &bull; Built for Agencies &amp; Field Servers</div>
+      <h1>Process Serving Software <span>Built for Speed</span></h1>
+      <p class="hero-sub">
+        From intake and client quotes to GPS-stamped field proof, court-ready affidavits, and batch law firm billing—everything runs in one connected desktop and mobile platform.
+      </p>
+      <div class="cta-row">
+        <a class="btn-drive" href="index.html#testing">Get Tester Access &rarr;</a>
+        <a class="btn-secondary" href="states.html">50-State Rules &amp; Guides</a>
+      </div>
+    </section>
+
+    <section id="dispatch" class="panel">
+      <div class="legal-block">
+        <h2>Process Serving Agency Dispatch Software</h2>
+        <p>
+          Keep your entire team synchronized without spreadsheets or endless text threads. Original Employers can invite <strong>Co-Owners</strong>, <strong>Managers</strong>, and <strong>Process Servers</strong> with role-based permissions.
+        </p>
+        <ul>
+          <li><strong>Open Pool or Direct Assignment:</strong> Post jobs by City &amp; State so local servers can claim them instantly, or assign specific servers directly.</li>
+          <li><strong>Deadline &amp; Priority Tracking:</strong> Automatically flag Same-Day, Rush, Due Today, and Overdue serves so summons expirations are never missed.</li>
+          <li><strong>Multi-Stop Route Navigation:</strong> Launch one-tap Google Maps directions for a single address or a prioritized multi-stop route across all claimed serves.</li>
+          <li><strong>Full Activity Audit Trail:</strong> Every job edit, quote, assignment, and attempt is logged with UTC timestamps.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="gps-proof" class="panel">
+      <div class="legal-block">
+        <h2>Process Server GPS Field Proof App (With Offline Sync)</h2>
+        <p>
+          Defend every serve in court with tamper-evident field documentation captured straight from Android or Windows devices.
+        </p>
+        <ul>
+          <li><strong>GPS &amp; UTC Geotagging:</strong> Automatically records latitude, longitude, accuracy radius (in meters), and UTC timestamp on every attempt.</li>
+          <li><strong>Property Photo Proof:</strong> Snap photos with the device camera or attach existing images directly to the attempt record.</li>
+          <li><strong>Touch E-Signatures:</strong> Capture recipient acknowledgments with a finger, stylus, or mouse—or log a refusal/inability to sign with reason notes.</li>
+          <li><strong>Offline Proof Queue:</strong> Working in a rural dead zone or basement apartment? Submissions save locally to disk and auto-sync to the cloud the moment signal returns.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="affidavits" class="panel">
+      <div class="legal-block">
+        <h2>50-State Affidavit of Service &amp; Due Diligence Generator</h2>
+        <p>
+          Stop retyping case numbers and addresses into Word templates after a long day on the road. Process Serve Pro compiles court-ready documents automatically from your field logs.
+        </p>
+        <ul>
+          <li><strong>State-Aware Court Forms:</strong> Includes Michigan MC 01 Summons proof layouts plus General / Out-of-State Affidavits of Service tailored across all 50 U.S. states.</li>
+          <li><strong>Optional Notary Blocks:</strong> Toggle jurisdiction-specific notary certificates on or off per serve.</li>
+          <li><strong>Affidavit of Due Diligence:</strong> Automatically tracks distinct time-window coverage (Morning, Afternoon, Evening/Off-Hours) across attempts and exports a clean PDF ready for court filing.</li>
+          <li><strong>Instant Print &amp; PDF Download:</strong> Print or download individual Proof of Service forms and property photos with one click.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="billing" class="panel">
+      <div class="legal-block">
+        <h2>Client Portal, Server Pay Splits &amp; Batch Invoicing</h2>
+        <p>
+          Give law firms a dedicated portal to request quotes, track status updates, and settle balances faster.
+        </p>
+        <ul>
+          <li><strong>Quote-to-Dispatch Workflow:</strong> Clients submit serve packets for a quote, approve pricing in one tap, and agencies activate the job directly to servers.</li>
+          <li><strong>Flexible Server Pay Splits:</strong> Configure percentage (%) or flat-dollar ($) payouts per delivery with Weekly, Bi-Weekly, Monthly, and YTD breakdowns.</li>
+          <li><strong>Batch Client Invoicing (PDF &amp; CSV):</strong> Filter closed jobs by law firm, attach your own Square, PayPal, or Stripe payment links, and email or export invoices in seconds.</li>
+          <li><strong>Simple Transparent Platform Pricing:</strong> Choose Pay-As-You-Go ($0/mo), Growth, or Unlimited plans billed via clean monthly roll-up invoices.</li>
+        </ul>
+      </div>
+    </section>
+    <footer>
+      <div class="footer-top">
+        <div>&copy; 2026 Process Serve Pro. All rights reserved. Nationwide U.S. Process Serving Software.</div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="states.html">50-State Guides</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="mailto:processservepro@gmail.com">Support</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
