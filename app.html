@@ -1002,6 +1002,44 @@ async function handleSignup(e) {
   });
   btn.disabled = false; btn.textContent = "Create Account & Verify Email";
   if (error) return showErr(error.message);
+
+  if (isEmp && (state.signupPlan === "GROWTH" || state.signupPlan === "UNLIMITED")) {
+    const s = state.platformSettings;
+    const monthKey = currentBillingMonthKey();
+    const base = state.signupPlan === "UNLIMITED" ? s.unlimitedMonthlyPrice : s.growthMonthlyPrice;
+    const agencyLabel = companyName ? `${fullName} (${companyName})` : fullName;
+    const invNum = `SUB-${monthKey.replace("-", "")}-${email.replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase() || "001"}`;
+    const links = [];
+    if (s.squarePaymentUrl && s.squarePaymentUrl.startsWith("https://")) links.push(`Square: ${s.squarePaymentUrl}`);
+    if (s.paypalPaymentUrl && s.paypalPaymentUrl.startsWith("https://")) links.push(`PayPal: ${s.paypalPaymentUrl}`);
+    if (s.stripePaymentUrl && s.stripePaymentUrl.startsWith("https://")) links.push(`Stripe: ${s.stripePaymentUrl}`);
+    const bodyText = [
+      `PROCESS SERVE PRO — Monthly Roll-Up Invoice (${invNum})`,
+      `Agency: ${agencyLabel}`,
+      `Plan: ${state.signupPlan} ($${fmtCur(base)}/mo)`,
+      `Total Amount Due: $${fmtCur(base)}`,
+      `Billing Cycle: ${monthKey} • Terms: Net 15`,
+      `Created: ${todayFormatted(0)} • Due: ${todayFormatted(15)}`,
+      `Accepted Methods: ACH / Bank Transfer, Check, Square, PayPal, Stripe`,
+      links.length ? `Payment Links:
+${links.join("\n")}` : ""
+    ].filter(Boolean).join("\n");
+    try {
+      await sb.functions.invoke("notify-client-status", {
+        body: {
+          clientEmail: email,
+          employerEmail: "",
+          notifyEmployerOnly: false,
+          clientFirmName: agencyLabel,
+          agencyName: "PROCESS SERVE PRO",
+          statusLabel: `Monthly Invoice (${invNum})`,
+          customSubject: `[PROCESS SERVE PRO] Monthly Invoice ${invNum} — $${fmtCur(base)}`,
+          notes: bodyText
+        }
+      });
+    } catch {}
+  }
+
   await sb.auth.signOut();
   showOk(`Verification email sent to ${email}! Confirm your email via the link, then sign in.`);
   switchAuthScreen("LOGIN");
@@ -1263,12 +1301,36 @@ async function refreshData(silent = false) {
       let query = sb.from("profiles").select("*");
       if (state.user.role === "CLIENT" && !state.isSuperAdmin) query = query.eq("role", "EMPLOYER");
       const { data: profRows } = await query;
-      const mapped = (profRows || []).map(p => {
+      const myAgencyId = state.user.role === "EMPLOYER" ? state.user.id : (state.user.ownerId || state.user.id);
+      if (!state.isSuperAdmin && isManagementRole(state.user.role)) {
+        state.jobs = state.jobs.filter(j => j.employerId === myAgencyId);
+      }
+
+      const allMapped = (profRows || []).map(p => {
         state.employerAcceptingNewJobs[p.id] = p.accepting_new_jobs !== false;
         const pids = parseProviderIds(p.selected_employer_id);
         if (pids.length) state.clientSelectedProviderIds[p.id] = pids;
         return mapProfileRow(p, p.id === state.user.id ? state.isSuperAdmin : false);
       });
+
+      const agencyJobs = state.jobs.filter(j => j.employerId === myAgencyId);
+      const assocClientIds = new Set(agencyJobs.map(j => j.clientUserId).filter(Boolean));
+      Object.entries(state.clientSelectedProviderIds).forEach(([cid, pids]) => {
+        if (pids.includes(myAgencyId)) assocClientIds.add(cid);
+      });
+      const assocClientEmails = new Set(agencyJobs.map(j => (j.clientEmail || "").trim().toLowerCase()).filter(Boolean));
+
+      const mapped = (!state.isSuperAdmin && isManagementRole(state.user.role))
+        ? allMapped.filter(a => {
+            if (a.id === state.user.id || a.id === myAgencyId) return true;
+            if (a.ownerId === myAgencyId) return true;
+            if (a.role === "CLIENT") {
+              return assocClientIds.has(a.id) || (a.email && assocClientEmails.has(a.email.toLowerCase()));
+            }
+            return false;
+          })
+        : allMapped;
+
       state.accounts = mapped;
       const freshSelf = mapped.find(a => a.id === state.user.id);
       if (freshSelf) state.user = { ...freshSelf, isSuperAdmin: state.isSuperAdmin };
