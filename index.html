@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PROCESS SERVE PRO — Dispatch, Field Proof &amp; Billing</title>
+  <title>PROCESS SERVE PRO — Nationwide Dispatch, GPS Field Proof &amp; Billing Software</title>
+  <meta name="description" content="All-in-one process serving agency dispatch software, GPS field proof app with offline sync, 50-state affidavit of service generator, and client billing portal for Windows and Android." />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -11,7 +12,7 @@
       background: #0a0a0b;
       color: #ffffff;
       font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
+      line-height: 1.65;
       min-height: 100vh;
     }
     a { color: inherit; }
@@ -45,7 +46,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
       font-size: 14px;
       color: #c8c8d0;
       flex-wrap: wrap;
@@ -60,7 +61,7 @@
     .container {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 48px 24px 72px;
+      padding: 44px 24px 72px;
     }
 
     /* Hero */
@@ -96,7 +97,7 @@
     .hero-sub {
       color: #b5b5be;
       font-size: 16px;
-      max-width: 720px;
+      max-width: 740px;
       margin-bottom: 28px;
     }
     .cta-row {
@@ -153,7 +154,7 @@
     .section-title span { color: #ff5f1f; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 18px;
       margin-bottom: 36px;
     }
@@ -180,7 +181,7 @@
       border: 1px solid #26262b;
       border-radius: 14px;
       padding: 28px;
-      margin-bottom: 36px;
+      margin-bottom: 32px;
       scroll-margin-top: 84px;
     }
     .steps {
@@ -195,7 +196,7 @@
     .steps div:last-child { margin-bottom: 0; }
     strong { color: #ffffff; }
 
-    /* Legal Sections */
+    /* Content & Legal Blocks */
     .legal-meta {
       color: #9e9ea8;
       font-size: 13px;
@@ -203,11 +204,11 @@
       padding-bottom: 14px;
       border-bottom: 1px solid #26262b;
     }
-    .legal-meta a {
+    .legal-meta a, .inline-link {
       color: #ff5f1f;
       text-decoration: none;
     }
-    .legal-meta a:hover { text-decoration: underline; }
+    .legal-meta a:hover, .inline-link:hover { text-decoration: underline; }
     .legal-block {
       margin-bottom: 20px;
     }
@@ -229,9 +230,7 @@
       color: #c8c8d0;
       font-size: 14px;
     }
-    .legal-block li {
-      margin-bottom: 6px;
-    }
+    .legal-block li { margin-bottom: 6px; }
     .legal-caps {
       background: #1c1c1f;
       border-left: 3px solid #ff5f1f;
@@ -240,6 +239,21 @@
       font-size: 13px;
       color: #e4e4ea;
       margin-top: 8px;
+    }
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .state-pill {
+      background: #1c1c1f;
+      border: 1px solid #2c2c31;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #d4d4dc;
+      text-align: center;
     }
 
     /* Footer */
@@ -274,6 +288,7 @@
       <a class="brand" href="#">PROCESS SERVE <span>PRO</span></a>
       <div class="nav-links">
         <a href="#features">Features</a>
+        <a href="#states">50-State Guides</a>
         <a href="#testing">Tester Access</a>
         <a href="#terms">Terms of Service</a>
         <a href="#privacy">Privacy Policy</a>
@@ -283,10 +298,10 @@
 
   <main class="container">
     <section class="hero">
-      <div class="tag">Tester Build v1.0.3 &bull; Windows &amp; Android</div>
+      <div class="tag">Nationwide U.S. Platform &bull; Tester Build v1.0.3 &bull; Windows &amp; Android</div>
       <h1>PROCESS SERVE <span>PRO</span></h1>
       <p class="hero-sub">
-        Streamlined dispatch management, field attempt proof, and client billing built for process servers across Windows and Android.
+        All-in-one process serving agency dispatch software, GPS field proof app with offline sync, 50-state affidavit of service generator, and client billing portal built for process servers across all 50 U.S. states.
       </p>
 
       <div class="cta-row">
@@ -299,6 +314,7 @@
           Access Tester Build Folder (Drive) &rarr;
         </a>
         <a class="btn-secondary" href="#testing">Setup Instructions</a>
+        <a class="btn-secondary" href="#states">50-State Guides</a>
       </div>
 
       <p class="drive-note">
@@ -306,24 +322,108 @@
       </p>
     </section>
 
-    <section id="features">
-      <h2 class="section-title">Core <span>Capabilities</span></h2>
+    <!-- FEATURES & WORKFLOWS -->
+    <section id="features" style="scroll-margin-top: 84px;">
+      <h2 class="section-title">Core <span>Capabilities &amp; Workflows</span></h2>
       <div class="grid">
         <div class="card">
-          <h3>Case &amp; Dispatch Queue</h3>
-          <p>Organize serves, track attempt statuses, and keep assignments moving from intake to completion.</p>
+          <h3>Agency Dispatch Software</h3>
+          <p>Post jobs by city and state, manage Co-Owners, Managers, and Process Servers, launch multi-stop Google Maps routes, and track deadlines and priority serves in real time.</p>
         </div>
         <div class="card">
-          <h3>Field Proof &amp; Logs</h3>
-          <p>Record field attempt notes, GPS coordinates, timestamps, photos, and proof forms directly from mobile and desktop workflows.</p>
+          <h3>GPS Field Proof &amp; Offline Sync</h3>
+          <p>Snap property photos automatically stamped with GPS latitude, longitude, accuracy radius, and UTC timestamps, capture touch e-signatures, and queue proofs offline until signal returns.</p>
         </div>
         <div class="card">
-          <h3>Client Billing &amp; Roll-Up Invoicing</h3>
-          <p>Manage service rates, server pay splits, client invoices, and clear billing records for law firms and agencies.</p>
+          <h3>50-State Affidavit Generator</h3>
+          <p>Generate court-ready Proofs of Service (including Michigan MC 01 and out-of-state affidavits), optional notary blocks, and Affidavits of Due Diligence with time-window tracking.</p>
+        </div>
+        <div class="card">
+          <h3>Client Portal &amp; Billing</h3>
+          <p>Let law firms request quotes, track live serve progress, and pay batch PDF/CSV invoices via Square, PayPal, Stripe, ACH, or check, with automated server pay splits.</p>
         </div>
       </div>
     </section>
 
+    <!-- 50-STATE & MICHIGAN GUIDES -->
+    <section id="states" class="panel">
+      <h2 class="section-title">Michigan &amp; 50-State <span>Service of Process Guides</span></h2>
+      <div class="legal-meta">
+        Informational Reference Only &mdash; Not Legal Advice &bull; Always verify local court rules in your jurisdiction
+      </div>
+
+      <div class="legal-block">
+        <h3>Michigan Service of Process Rules &amp; Affidavit Requirements (MCR 2.103 &ndash; 2.105)</h3>
+        <ul>
+          <li><strong>Who Can Serve:</strong> Civil process in Michigan may generally be served by any legally competent adult who is not a party or an officer of a corporate party (certain writs require a sheriff, deputy, bailiff, or court officer).</li>
+          <li><strong>Methods of Service:</strong> Personal delivery to the defendant, registered/certified mail with restricted delivery and return receipt, or court-ordered alternate service supported by diligent attempts.</li>
+          <li><strong>MC 01 Proof of Service:</strong> Requires case number, recipient name, date/time, service address, method of service, itemized service/mileage fees, and a signed declaration under penalty of perjury.</li>
+          <li><strong>Due Diligence:</strong> Multiple documented attempts across distinct time windows (Morning, Afternoon, Evening/Off-Hours) with photos and GPS records help support alternate service motions.</li>
+        </ul>
+      </div>
+
+      <div class="legal-block">
+        <h3>Nationwide Support Across All 50 States &amp; D.C.</h3>
+        <p>
+          Process Serve Pro supports state jurisdiction selection, statutory form headers, optional notary blocks, and GPS-verified field proof across every U.S. state:
+        </p>
+        <div class="state-grid">
+          <div class="state-pill">Alabama (AL)</div>
+        <div class="state-pill">Alaska (AK)</div>
+        <div class="state-pill">Arizona (AZ)</div>
+        <div class="state-pill">Arkansas (AR)</div>
+        <div class="state-pill">California (CA)</div>
+        <div class="state-pill">Colorado (CO)</div>
+        <div class="state-pill">Connecticut (CT)</div>
+        <div class="state-pill">Delaware (DE)</div>
+        <div class="state-pill">District of Columbia (DC)</div>
+        <div class="state-pill">Florida (FL)</div>
+        <div class="state-pill">Georgia (GA)</div>
+        <div class="state-pill">Hawaii (HI)</div>
+        <div class="state-pill">Idaho (ID)</div>
+        <div class="state-pill">Illinois (IL)</div>
+        <div class="state-pill">Indiana (IN)</div>
+        <div class="state-pill">Iowa (IA)</div>
+        <div class="state-pill">Kansas (KS)</div>
+        <div class="state-pill">Kentucky (KY)</div>
+        <div class="state-pill">Louisiana (LA)</div>
+        <div class="state-pill">Maine (ME)</div>
+        <div class="state-pill">Maryland (MD)</div>
+        <div class="state-pill">Massachusetts (MA)</div>
+        <div class="state-pill">Michigan (MI)</div>
+        <div class="state-pill">Minnesota (MN)</div>
+        <div class="state-pill">Mississippi (MS)</div>
+        <div class="state-pill">Missouri (MO)</div>
+        <div class="state-pill">Montana (MT)</div>
+        <div class="state-pill">Nebraska (NE)</div>
+        <div class="state-pill">Nevada (NV)</div>
+        <div class="state-pill">New Hampshire (NH)</div>
+        <div class="state-pill">New Jersey (NJ)</div>
+        <div class="state-pill">New Mexico (NM)</div>
+        <div class="state-pill">New York (NY)</div>
+        <div class="state-pill">North Carolina (NC)</div>
+        <div class="state-pill">North Dakota (ND)</div>
+        <div class="state-pill">Ohio (OH)</div>
+        <div class="state-pill">Oklahoma (OK)</div>
+        <div class="state-pill">Oregon (OR)</div>
+        <div class="state-pill">Pennsylvania (PA)</div>
+        <div class="state-pill">Rhode Island (RI)</div>
+        <div class="state-pill">South Carolina (SC)</div>
+        <div class="state-pill">South Dakota (SD)</div>
+        <div class="state-pill">Tennessee (TN)</div>
+        <div class="state-pill">Texas (TX)</div>
+        <div class="state-pill">Utah (UT)</div>
+        <div class="state-pill">Vermont (VT)</div>
+        <div class="state-pill">Virginia (VA)</div>
+        <div class="state-pill">Washington (WA)</div>
+        <div class="state-pill">West Virginia (WV)</div>
+        <div class="state-pill">Wisconsin (WI)</div>
+        <div class="state-pill">Wyoming (WY)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTER INSTALLATION GUIDE -->
     <section id="testing" class="panel">
       <h2 class="section-title">Tester <span>Installation Guide</span></h2>
       <div class="steps">
@@ -334,48 +434,48 @@
       </div>
     </section>
 
-    <!-- TERMS OF SERVICE -->
+    <!-- TERMS OF SERVICE (NATIONWIDE ALL 50 STATES) -->
     <section id="terms" class="panel">
       <h2 class="section-title">Terms of <span>Service</span></h2>
       <div class="legal-meta">
-        Version 1.0 &bull; Effective Date: December 5, 2026 &bull; Contact: <a href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>
+        Version 1.0 &bull; Effective Date: December 5, 2026 &bull; Applies Nationwide Across All 50 U.S. States, D.C. &amp; U.S. Territories &bull; Contact: <a href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>
       </div>
 
       <div class="legal-block">
-        <h3>1. Acceptance of Terms &amp; Eligibility</h3>
+        <h3>1. Acceptance of Terms, Eligibility &amp; Nationwide Scope</h3>
         <p>
-          By creating an account, clicking &ldquo;I agree,&rdquo; or accessing or using <strong>PROCESS SERVE PRO</strong> (the &ldquo;Platform&rdquo;), you agree to be legally bound by these Terms of Service (&ldquo;Terms&rdquo;) and our Privacy Policy. You represent that you are at least 18 years old and have full legal authority to bind yourself and any agency, law firm, or business you represent. If you do not agree, do not use the Platform.
+          By creating an account, checking the agreement box, clicking &ldquo;Agree &amp; Continue,&rdquo; or accessing or using <strong>PROCESS SERVE PRO</strong> (the &ldquo;Platform&rdquo;), you agree to be legally bound by these Terms of Service (&ldquo;Terms&rdquo;) and our <a class="inline-link" href="#privacy">Privacy Policy</a>. These Terms apply to all users operating in <strong>any of the 50 United States, the District of Columbia, and U.S. territories</strong>. You represent that you are at least 18 years old and have full legal authority to bind yourself and any agency, law firm, or business you represent. If you do not agree, do not use the Platform.
         </p>
       </div>
 
       <div class="legal-block">
         <h3>2. Neutral Software Platform &mdash; No Legal Advice &amp; Zero Responsibility for User Mistakes</h3>
         <p>
-          PROCESS SERVE PRO, including its owner, operators, affiliates, and licensors (collectively, &ldquo;Company&rdquo;), provides software tools only. <strong>Company is not a law firm, court officer, process serving agency, employer, or legal representative, and does not provide legal advice.</strong> Company does not supervise, direct, verify, or control any Employer, Co-Owner, Manager, Process Server, or Client (each, a &ldquo;User&rdquo;).
+          PROCESS SERVE PRO, including its owner, operators, affiliates, and licensors (collectively, &ldquo;Company&rdquo;), provides software-as-a-service (SaaS) tools only. <strong>Company is not a law firm, court officer, licensed process serving agency, employer, or legal representative, and does not provide legal advice.</strong> Company does not supervise, direct, verify, or control any Employer, Co-Owner, Manager, Process Server, or Client (each, a &ldquo;User&rdquo;).
         </p>
         <p>
-          You expressly acknowledge and agree that <strong>Company has zero liability for any error, omission, negligence, misconduct, or mistake made by any Employer, Co-Owner, Manager, Process Server, or Client</strong>, including without limitation:
+          You expressly acknowledge and agree that <strong>Company has zero liability for any error, omission, negligence, misconduct, or mistake made by any Employer, Co-Owner, Manager, Process Server, or Client</strong> in any state or jurisdiction, including without limitation:
         </p>
         <ul>
-          <li><strong>Service &amp; Legal Mistakes:</strong> Invalid, defective, or improper service of process; serving the wrong person or wrong address; missed court deadlines, expired summonses, or blown statutes of limitations; rejected court filings; or use of an incorrect state form or missing notarization.</li>
+          <li><strong>Service &amp; Legal Mistakes:</strong> Invalid, defective, or improper service of process; serving the wrong person or wrong address; missed court deadlines, expired summonses, or blown statutes of limitations; rejected court filings; failure to follow state-specific rules of civil procedure; or use of an incorrect state form or missing notarization.</li>
           <li><strong>Field Conduct &amp; Third-Party Harm:</strong> Trespassing, harassment, assault, property damage, bodily injury, traffic accidents, privacy violations, or any unlawful act committed by a Process Server or Agency in the field.</li>
-          <li><strong>Proof &amp; Data Mistakes:</strong> Inaccurate, incomplete, or falsified GPS data, timestamps, property photos, recipient signatures, field notes, or Affidavits of Service / Due Diligence.</li>
+          <li><strong>Proof &amp; Data Mistakes:</strong> Inaccurate, incomplete, or falsified GPS coordinates, timestamps, property photos, recipient signatures, field notes, or Affidavits of Service / Due Diligence.</li>
           <li><strong>Team &amp; Account Mistakes:</strong> Unauthorized job edits, deletions, server assignments, or account changes made by an Employer, Co-Owner, or Manager.</li>
           <li><strong>Billing &amp; Payment Mistakes:</strong> Incorrect quotes, invoice totals, server pay-split calculations, unpaid client invoices, uncollected server payouts, tax reporting errors, or disputes over Square, PayPal, Stripe, ACH, or check payments.</li>
         </ul>
       </div>
 
       <div class="legal-block">
-        <h3>3. Accounts, Roles &amp; Agency Deletion</h3>
+        <h3>3. 50-State Legal Compliance, Licensing &amp; Independent Relationship</h3>
         <p>
-          The Platform supports Original Employer (Agency Owner), Co-Owner, Manager, Process Server, and Client Portal accounts. You are solely responsible for safeguarding your login credentials and all actions taken under your account. Deleting an Original Employer account permanently deletes that Employer account and all Co-Owner, Manager, Process Server accounts, and jobs linked to that agency; independent Client Portal accounts remain active.
+          Process serving laws, registration/licensing mandates, surety bonds, sheriff/court appointments, restricted hours/Sunday service bans, and notarization rules vary significantly across all 50 U.S. states and local counties. <strong>Agencies and Process Servers are independent businesses or contractors, not employees, agents, or partners of Company.</strong> Every User is solely responsible for knowing and complying with all federal, state, county, and municipal laws and rules of civil procedure in every U.S. state where they dispatch or attempt service. Any state-specific forms, templates, or guides on the Platform are provided for convenience only and do not guarantee court acceptance.
         </p>
       </div>
 
       <div class="legal-block">
-        <h3>4. Independent Relationship &amp; Licensing</h3>
+        <h3>4. Accounts, Roles &amp; Agency Deletion</h3>
         <p>
-          Agencies and Process Servers are independent businesses or contractors, not employees, agents, or partners of Company. Users are solely responsible for obtaining and maintaining all required state and local process server licenses, registrations, bonds, insurance, tax filings, and compliance with all applicable rules of civil procedure.
+          The Platform supports Original Employer (Agency Owner), Co-Owner, Manager, Process Server, and Client Portal accounts. You are solely responsible for safeguarding your login credentials and all actions taken under your account. Deleting an Original Employer account permanently deletes that Employer account and all Co-Owner, Manager, Process Server accounts, and jobs linked to that agency; independent Client Portal accounts remain active.
         </p>
       </div>
 
@@ -392,35 +492,38 @@
       <div class="legal-block">
         <h3>6. Acceptable Use &amp; User Content</h3>
         <p>
-          You agree not to falsify or spoof GPS coordinates, timestamps, photos, signatures, or court affidavits; not to trespass, harass, or break any law while attempting service; and not to reverse-engineer, scrape, or disrupt the Platform. You retain ownership of documents, photos, and data you upload and grant Company a limited license to host, store, transmit, and display them solely to operate the Platform.
+          You agree not to falsify or spoof GPS coordinates, timestamps, photos, signatures, or court affidavits; not to trespass, harass, or violate any federal, state, or local law while attempting service; and not to reverse-engineer, scrape, or disrupt the Platform. You retain ownership of documents, photos, and data you upload and grant Company a limited, non-exclusive license to host, store, transmit, and display them solely to operate the Platform.
         </p>
       </div>
 
       <div class="legal-block">
         <h3>7. Release of Claims Between Users &amp; Third Parties</h3>
         <p>
-          Any dispute between a Client, Employer, Co-Owner, Manager, Process Server, or any third-party serve recipient is strictly between those parties. <strong>You irrevocably release and forever discharge Company and its owner from any and all claims, demands, lawsuits, and damages (actual and consequential), known and unknown, arising out of or connected with any mistake, act, omission, or dispute involving another User or third party.</strong>
+          Any dispute between a Client, Employer, Co-Owner, Manager, Process Server, or any third-party serve recipient is strictly between those parties. <strong>To the fullest extent permitted by applicable law in all 50 states, you irrevocably release and forever discharge Company and its owner from any and all claims, demands, lawsuits, and damages (actual and consequential), known and unknown, arising out of or connected with any mistake, act, omission, or dispute involving another User or third party.</strong> (California residents expressly waive California Civil Code &sect; 1542, and residents of any other state with a similar statute waive any analogous provision.)
         </p>
       </div>
 
       <div class="legal-block">
-        <h3>8. Indemnification</h3>
+        <h3>8. Broad Indemnification</h3>
         <p>
-          You agree to <strong>defend, indemnify, and hold harmless Company and its owner, officers, and agents</strong> from and against any and all claims, lawsuits, subpoenas, regulatory actions, damages, losses, fines, and expenses (including reasonable attorneys&rsquo; fees and court costs) arising out of or related to: (a) any mistake, negligence, or misconduct by you or any Co-Owner, Manager, Process Server, or staff member under your agency; (b) any defective service of process, missed legal deadline, or court challenge to a Proof of Service; (c) any dispute between you and another User or serve recipient; or (d) your violation of these Terms or any law.
+          You agree to <strong>defend, indemnify, and hold harmless Company and its owner, officers, and agents</strong> from and against any and all claims, lawsuits, subpoenas, regulatory actions, damages, losses, fines, and expenses (including reasonable attorneys&rsquo; fees and court costs) arising out of or related to: (a) any mistake, negligence, or misconduct by you or any Co-Owner, Manager, Process Server, or staff member under your agency; (b) any defective service of process, missed legal deadline, or court challenge to a Proof of Service in any state; (c) any dispute between you and another User or serve recipient; or (d) your violation of these Terms or any federal, state, or local law.
         </p>
       </div>
 
       <div class="legal-block">
         <h3>9. Disclaimers &amp; Limitation of Liability</h3>
         <div class="legal-caps">
-          THE PLATFORM IS PROVIDED &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. COMPANY DOES NOT GUARANTEE UNINTERRUPTED ACCESS, GPS ACCURACY, OFFLINE SYNC DELIVERY, OR COURT ACCEPTANCE OF ANY GENERATED FORM. TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL COMPANY OR ITS OWNER BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, LOST PROFITS, LOST CASES, OR LEGAL MALPRACTICE CLAIMS. COMPANY&rsquo;S TOTAL AGGREGATE LIABILITY FOR ANY CLAIM ARISING OUT OF OR RELATING TO THE PLATFORM SHALL NOT EXCEED THE LESSER OF (A) $100.00 USD OR (B) THE TOTAL PLATFORM FEES YOU ACTUALLY PAID TO COMPANY IN THE THREE (3) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.
+          THE PLATFORM IS PROVIDED &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. COMPANY DOES NOT GUARANTEE UNINTERRUPTED ACCESS, GPS ACCURACY, OFFLINE SYNC DELIVERY, OR COURT ACCEPTANCE OF ANY GENERATED FORM IN ANY STATE. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL COMPANY OR ITS OWNER BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, LOST PROFITS, LOST CASES, OR LEGAL MALPRACTICE CLAIMS. COMPANY&rsquo;S TOTAL AGGREGATE LIABILITY FOR ANY CLAIM ARISING OUT OF OR RELATING TO THE PLATFORM SHALL NOT EXCEED THE LESSER OF (A) $100.00 USD OR (B) THE TOTAL PLATFORM FEES YOU ACTUALLY PAID TO COMPANY IN THE THREE (3) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM.
         </div>
       </div>
 
       <div class="legal-block">
-        <h3>10. Governing Law, Binding Arbitration &amp; Class Action Waiver</h3>
+        <h3>10. Federal Arbitration Act, Governing Law, Class Action Waiver &amp; Severability</h3>
         <p>
-          These Terms are governed by the laws of the <strong>State of Michigan</strong>, without regard to conflict-of-law principles. Any dispute between you and Company that cannot be resolved informally shall be resolved exclusively by <strong>binding individual arbitration in Ingham County, Michigan</strong>, under the rules of the American Arbitration Association (AAA). <strong>You waive any right to a jury trial or to participate in any class action, collective action, or representative proceeding against Company or its owner.</strong>
+          Because the Platform operates nationwide across interstate commerce, this arbitration agreement is governed by the <strong>Federal Arbitration Act (FAA), 9 U.S.C. &sect; 1 et seq.</strong> Any dispute between you and Company that cannot be resolved informally shall be resolved exclusively by <strong>binding individual arbitration</strong> administered by the American Arbitration Association (AAA) under its Commercial Arbitration Rules, conducted remotely by videoconference or in Ingham County, Michigan. Except where preempted by federal law, these Terms are governed by the laws of the State of Michigan without regard to conflict-of-law principles.
+        </p>
+        <p>
+          <strong>You waive any right to a jury trial or to participate in any class action, collective action, or representative proceeding against Company or its owner.</strong> If any provision of these Terms is held unenforceable under the mandatory law of a specific state, that provision shall be modified to the minimum extent necessary to be enforceable in that state, and all remaining provisions shall remain in full force and effect nationwide.
         </p>
       </div>
     </section>
@@ -435,7 +538,7 @@
       <div class="legal-block">
         <h3>1. Information We Collect</h3>
         <ul>
-          <li><strong>Account &amp; Contact Data:</strong> Full name, company/agency/law firm name, email address, phone number, role, service area, license number, agency address, optional payment links (Square, PayPal, Stripe), and Terms acceptance timestamps.</li>
+          <li><strong>Account &amp; Contact Data:</strong> Full name, company/agency/law firm name, email address, phone number, role, service area, license number, agency address, optional payment links (Square, PayPal, Stripe), and Terms of Service acceptance timestamps and versions.</li>
           <li><strong>Job &amp; Legal Service Data:</strong> Court case numbers, recipient names, primary and alternate addresses, physical/skip-trace notes, uploaded serve packets (PDFs/documents), and client matter references.</li>
           <li><strong>Field Proof &amp; Device Data:</strong> Property photos taken or uploaded by Process Servers, GPS latitude, longitude, accuracy radius, UTC timestamps, drawn recipient e-signatures, field notes, and activity audit logs.</li>
           <li><strong>Offline Queue Data:</strong> When a Process Server records proof without internet access, photos and form data are temporarily stored locally on the device until synced to the cloud.</li>
@@ -452,35 +555,44 @@
       <div class="legal-block">
         <h3>3. How We Share Information</h3>
         <p>
-          <strong>We do not sell your personal information.</strong> We share data only as necessary to run the Platform:
+          <strong>We do not sell or rent your personal information to third-party data brokers.</strong> We share data only as necessary to run the Platform:
         </p>
         <ul>
           <li><strong>Between Linked Parties:</strong> Job details, serve packets, photos, GPS stamps, and proof forms are shared among the relevant Agency (Employer/Co-Owner/Manager), assigned Process Server, and linked Client Portal user.</li>
           <li><strong>Infrastructure &amp; Email Providers:</strong> We use trusted cloud infrastructure and transactional email providers (such as Supabase) to host databases, authentication, file storage, and notifications.</li>
-          <li><strong>Legal Compliance:</strong> We may disclose information when required by subpoena, court order, or applicable law.</li>
+          <li><strong>Legal Compliance:</strong> We may disclose information when required by subpoena, court order, or applicable federal or state law.</li>
         </ul>
       </div>
 
       <div class="legal-block">
         <h3>4. Location, Camera &amp; Storage Permissions</h3>
         <p>
-          Device GPS location is used only when capturing and stamping Proof of Service attempts. Camera and file storage access are used only when you choose to take/attach property photos, upload serve packets, or export/print PDFs and CSVs.
+          Device GPS location is used only when capturing and stamping Proof of Service attempts to build a tamper-evident record. Camera and file storage access are used only when you choose to take/attach property photos, upload serve packets, or export/print PDFs and CSVs.
         </p>
       </div>
 
       <div class="legal-block">
-        <h3>5. Data Retention, Security &amp; Account Deletion</h3>
+        <h3>5. U.S. State Privacy Rights (All 50 States)</h3>
         <p>
-          We protect data using encrypted HTTPS/TLS connections, role-based access controls, and authenticated cloud storage, though no system is 100% immune to risk. Deleting a job removes its associated proof photos and serve packet files from cloud storage. You may delete your account at any time under <strong>Settings &rarr; My Account Controls</strong> or by emailing <a href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>, except where retention is required by law or for financial/tax records. The Platform is not intended for anyone under 18 years of age.
+          Depending on your U.S. state of residence (including California, Virginia, Colorado, Connecticut, Utah, Texas, Oregon, Montana, and other states with consumer privacy laws), you may have the right to request access to, correction of, or deletion of your personal information, and to be free from discrimination for exercising your privacy rights. We do not sell personal data or engage in cross-context behavioral advertising. To exercise any privacy right, email <a class="inline-link" href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>.
+        </p>
+      </div>
+
+      <div class="legal-block">
+        <h3>6. Data Retention, Security &amp; Account Deletion</h3>
+        <p>
+          We protect data using encrypted HTTPS/TLS connections, role-based access controls, and authenticated cloud storage, though no system is 100% immune to risk. Deleting a job removes its associated proof photos and serve packet files from cloud storage. You may delete your account at any time under <strong>Settings &rarr; My Account Controls</strong> or by emailing <a class="inline-link" href="mailto:processservepro@gmail.com">processservepro@gmail.com</a>, except where retention is required by law or for financial/tax records. The Platform is not intended for anyone under 18 years of age.
         </p>
       </div>
     </section>
 
     <footer>
       <div class="footer-top">
-        <div>&copy; 2026 Process Serve Pro. All rights reserved.</div>
+        <div>&copy; 2026 Process Serve Pro. All rights reserved. Nationwide U.S. Process Serving Software.</div>
         <div class="footer-links">
           <a href="https://processservepro.com">processservepro.com</a>
+          <a href="#features">Features</a>
+          <a href="#states">50-State Guides</a>
           <a href="#terms">Terms of Service</a>
           <a href="#privacy">Privacy Policy</a>
           <a href="mailto:processservepro@gmail.com">Support</a>
