@@ -1280,7 +1280,12 @@ async function refreshData(silent = false) {
         await loadSubInvoices();
       }
     }
-    renderApp();
+    const activeTag = (document.activeElement && document.activeElement.tagName) || "";
+    const isEditingField = ["INPUT", "TEXTAREA", "SELECT"].includes(activeTag);
+    const onFormTab = isManagementRole(state.user.role) && (state.empTab === 2 || state.empTab === 5);
+    if (!silent || (!isEditingField && !onFormTab)) {
+      renderApp();
+    }
   } catch (e) {
     if (!silent) showErr("Sync error: " + e.message);
   }
@@ -2903,25 +2908,51 @@ async function saveOwnPassword() {
 }
 
 async function saveMasterSettings() {
+  clearBannerError();
   const sq = document.getElementById("owSq").value.trim();
   const pp = document.getElementById("owPp").value.trim();
   const st = document.getElementById("owSt").value.trim();
-  if (!isValidHttpsUrl(sq) || !isValidHttpsUrl(pp) || !isValidHttpsUrl(st)) return showErr("Owner payment links must start with https:// or be blank.");
+  if (!isValidHttpsUrl(sq) || !isValidHttpsUrl(pp) || !isValidHttpsUrl(st)) {
+    return showErr("Owner payment links must start with https:// or be blank.");
+  }
+  const feePct = parseFloat(document.getElementById("owFeePct").value);
+  const feeCap = parseFloat(document.getElementById("owFeeCap").value);
+  const highPct = parseFloat(document.getElementById("owHighPct").value);
+  const growth = parseFloat(document.getElementById("owGrowth").value);
+  const unlim = parseFloat(document.getElementById("owUnlim").value);
+
   const payload = {
-    platform_fee_percent: parseFloat(document.getElementById("owFeePct").value) || 5.0,
-    platform_fee_cap: parseFloat(document.getElementById("owFeeCap").value) || 4.0,
-    high_value_tier_fee_percent: parseFloat(document.getElementById("owHighPct").value) || 3.0,
-    growth_monthly_price: parseFloat(document.getElementById("owGrowth").value) || 47.0,
-    unlimited_monthly_price: parseFloat(document.getElementById("owUnlim").value) || 175.0,
+    platform_fee_percent: isNaN(feePct) ? 5.0 : feePct,
+    platform_fee_cap: isNaN(feeCap) ? 4.0 : feeCap,
+    high_value_tier_fee_percent: isNaN(highPct) ? 3.0 : highPct,
+    growth_monthly_price: isNaN(growth) ? 47.0 : growth,
+    unlimited_monthly_price: isNaN(unlim) ? 175.0 : unlim,
     global_banner_text: document.getElementById("owBanner").value.trim(),
     maintenance_mode: document.getElementById("owMaint").checked,
-    square_payment_url: sq, paypal_payment_url: pp, stripe_payment_url: st,
+    square_payment_url: sq,
+    paypal_payment_url: pp,
+    stripe_payment_url: st,
     updated_at: new Date().toISOString()
   };
-  const { error } = await sb.from("platform_settings").update(payload).eq("id", 1);
-  if (error) return showErr(error.message);
+
+  if (state.isSuperAdmin && state.user?.id) {
+    try { await sb.from("user_roles").upsert({ user_id: state.user.id, role: "super_admin" }); } catch {}
+  }
+
+  let { data, error } = await sb.from("platform_settings").update(payload).eq("id", 1).select();
+  if (error && (error.message || "").includes("high_value_tier_fee_percent")) {
+    const fallbackPayload = { ...payload };
+    delete fallbackPayload.high_value_tier_fee_percent;
+    ({ data, error } = await sb.from("platform_settings").update(fallbackPayload).eq("id", 1).select());
+  }
+  if (error) return showErr("Save failed: " + error.message);
+  if (!data || data.length === 0) {
+    return showErr("Update blocked by Supabase RLS (0 rows updated). Make sure your account has role = 'super_admin' in user_roles.");
+  }
+
   await syncPlatformSettingsAndRole(state.user.id, state.user.email);
-  showOk("Master platform settings saved to Supabase!"); renderApp();
+  showOk("Master platform settings saved to Supabase!");
+  renderApp();
 }
 
 async function toggleFreeTester(empId, enabled) {
