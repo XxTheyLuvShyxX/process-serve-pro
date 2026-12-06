@@ -2133,6 +2133,48 @@ async function submitJobForm(e, editJobId, isClientSub) {
   }
 }
 
+
+async function sendClientStatusEmail(job, statusLabel, attemptNumber, notes = "", gpsSummary = "", notifyEmployerOnly = false) {
+  try {
+    const targetClientEmail = notifyEmployerOnly ? "" : (job.clientEmail || "").trim();
+    const empId = state.jobEmployerById[job.id];
+    const empAcct = state.accounts.find(a => a.id === empId)
+      || state.selectedServiceProviders.find(p => !job.clientFirmName || p.fullName.toLowerCase() === job.clientFirmName.toLowerCase())
+      || state.accounts.find(a => isOriginalEmployer(a))
+      || (state.user?.role === "EMPLOYER" ? state.user : null);
+    const targetEmployerEmail = (empAcct?.email || "").trim();
+    const agencyName = empAcct?.fullName || state.user?.fullName || "PROCESS SERVE PRO";
+
+    await sb.functions.invoke("notify-client-status", {
+      body: {
+        clientEmail: targetClientEmail,
+        employerEmail: targetEmployerEmail,
+        notifyEmployerOnly,
+        clientFirmName: job.clientFirmName || "Client",
+        agencyName,
+        jobId: job.id,
+        caseNumber: job.caseNumber,
+        recipientName: job.recipientName,
+        streetAddress: `${job.streetAddress}, ${job.serviceArea}`,
+        statusLabel,
+        attemptNumber,
+        notes,
+        gpsSummary
+      }
+    });
+  } catch {}
+}
+
+async function deleteBucketPrefix(bucketName, prefix) {
+  try {
+    const { data: files } = await sb.storage.from(bucketName).list(prefix);
+    if (files && files.length) {
+      const paths = files.filter(f => f.name).map(f => `${prefix}/${f.name}`);
+      if (paths.length) await sb.storage.from(bucketName).remove(paths);
+    }
+  } catch {}
+}
+
 function openSendQuoteModal(jobId) {
   const j = state.jobs.find(x => x.id === jobId);
   if (!j) return;
@@ -2156,6 +2198,7 @@ async function submitQuote(jobId) {
     audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Sent quote ${price} to client${note ? ' ('+note+')' : ''}`)
   }).eq("id", jobId);
   if (error) return showErr(error.message);
+  sendClientStatusEmail({ ...j, payout: price }, `Quote Sent (${price}) — Awaiting Your Approval`, j.attempts.length, note);
   closeModal(); showOk("Quote " + price + " sent to client!"); refreshData();
 }
 
@@ -2229,6 +2272,7 @@ async function activateAcceptedJob(jobId) {
     audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Activated accepted client quote (${j.payout})`)
   }).eq("id", jobId);
   if (error) return showErr(error.message);
+  sendClientStatusEmail(j, `Active — Open for Process Servers in ${j.serviceArea}`, j.attempts.length);
   showOk("Activated " + jobId + " for Process Servers!"); refreshData();
 }
 
@@ -2253,6 +2297,7 @@ async function assignServer(jobId, srvId) {
     audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Assigned to ${s.fullName}`)
   }).eq("id", jobId);
   if (error) return showErr(error.message);
+  sendClientStatusEmail(j, `Assigned to Process Server (${s.fullName})`, j.attempts.length);
   closeModal(); showOk(`Assigned ${jobId} to ${s.fullName}!`); refreshData();
 }
 
@@ -2267,17 +2312,21 @@ async function unclaimJob(jobId) {
 }
 
 async function claimJob(jobId) {
+  const j = state.jobs.find(x => x.id === jobId);
   const { error } = await sb.rpc("claim_job", { p_job_id: jobId, p_server_name: state.user.fullName });
   if (error) return showErr(error.message);
+  if (j) sendClientStatusEmail(j, `Claimed by Process Server (${state.user.fullName})`, j.attempts.length);
   showOk("Claimed " + jobId + "!"); refreshData();
 }
 
 async function confirmDeleteJob(jobId) {
   if (!confirm(`Permanently delete job ${jobId} and its attempt history?`)) return;
+  await deleteBucketPrefix("proof-photos", jobId);
+  await deleteBucketPrefix("service-packets", jobId);
   await sb.from("service_attempts").delete().eq("job_id", jobId);
   const { error } = await sb.from("process_jobs").delete().eq("id", jobId);
   if (error) return showErr(error.message);
-  showOk("Deleted " + jobId); refreshData();
+  showOk("Deleted " + jobId + " and cleaned up storage files."); refreshData();
 }
 
 async function toggleJobFlag(jobId, col) {
@@ -2492,6 +2541,9 @@ async function uploadProofRecord(j, attemptNum, outcome, nextStatus, pf, notes, 
   const upd = { audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Submitted Attempt #${attemptNum} (${outcome})`) };
   if (nextStatus !== "CLAIMED") upd.status = nextStatus;
   await sb.from("process_jobs").update(upd).eq("id", j.id);
+  const friendly = nextStatus === "SERVED" ? "SERVED (Completed)" : (nextStatus === "UNSERVED" ? "UNSERVED (Max Attempts Reached)" : `Attempt #${attemptNum} Recorded (Nonservice)`);
+  const gpsSum = pf.gpsLatitude ? `GPS: ${Number(pf.gpsLatitude).toFixed(5)}, ${Number(pf.gpsLongitude).toFixed(5)} • UTC: ${pf.gpsTimestamp || ""}` : `UTC: ${pf.gpsTimestamp || ""}`;
+  sendClientStatusEmail(j, friendly, attemptNum, notes, gpsSum);
 }
 
 async function flushOfflineQueue(silent = false) {
@@ -2804,6 +2856,14 @@ async function confirmClientPaid(jobId) {
     audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Client marked invoice PAID via ${method} — ${desc}`)
   }).eq("id", jobId);
   if (error) return showErr(error.message);
+  sendClientStatusEmail(
+    j,
+    `Invoice Paid by Client (${method})`,
+    j.attempts.length,
+    `Client ${j.clientFirmName || state.user.fullName} marked ${j.id} (Case ${j.caseNumber}, $${fmtCur(jobBillableAmt(j))}) as PAID.\nMethod: ${method}\nDescription: ${desc}`,
+    "",
+    true
+  );
   closeModal(); showOk("Marked invoice PAID!"); refreshData();
 }
 
@@ -2866,6 +2926,41 @@ async function toggleClientProvider(empId, add) {
 async function switchAgencyPlan(tier) {
   const { error } = await sb.from("profiles").update({ subscription_tier: tier }).eq("id", state.user.id);
   if (error) return showErr(error.message);
+  state.user.subscriptionTier = tier;
+  if ((tier === "GROWTH" || tier === "UNLIMITED") && !isAgencyFreeTesting(state.user)) {
+    const s = state.platformSettings;
+    const monthKey = currentBillingMonthKey();
+    const base = tier === "UNLIMITED" ? s.unlimitedMonthlyPrice : s.growthMonthlyPrice;
+    const invId = `inv_${state.user.id}_${tier}_${monthKey}`;
+    const invNum = `SUB-${monthKey.replace("-","")}-${state.user.id.slice(-4).toUpperCase()}`;
+    const links = [];
+    if (s.squarePaymentUrl.startsWith("https://")) links.push({ name: "Square", url: s.squarePaymentUrl });
+    if (s.paypalPaymentUrl.startsWith("https://")) links.push({ name: "PayPal", url: s.paypalPaymentUrl });
+    if (s.stripePaymentUrl.startsWith("https://")) links.push({ name: "Stripe", url: s.stripePaymentUrl });
+    try {
+      await sb.from("agency_subscription_invoices").upsert({
+        id: invId, invoice_number: invNum, billing_cycle_key: `${state.user.id}_${tier}_${monthKey}`,
+        employer_id: state.user.id, employer_name: state.user.fullName, agency_name: state.user.fullName,
+        employer_email: state.user.email, employer_phone: state.user.phoneNumber, plan_tier: tier,
+        plan_label: `${tier} ($${fmtCur(base)}/mo)`, amount_due: base,
+        created_at: todayFormatted(0), due_date: todayFormatted(15), payment_terms: "Net 15",
+        payment_methods_json: JSON.stringify(["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]),
+        payment_links_json: JSON.stringify(links),
+        payment_instructions: `Monthly roll-up invoice for PROCESS SERVE PRO (${monthKey}).`, status: "UNPAID"
+      });
+      if (state.user.email && state.user.email.includes("@")) {
+        sb.functions.invoke("notify-client-status", {
+          body: {
+            clientEmail: state.user.email, employerEmail: "", notifyEmployerOnly: false,
+            clientFirmName: state.user.fullName, agencyName: "PROCESS SERVE PRO",
+            statusLabel: `Monthly Invoice (${invNum})`,
+            customSubject: `[PROCESS SERVE PRO] Monthly Invoice ${invNum} — $${fmtCur(base)}`,
+            notes: `Plan switched to ${tier} ($${fmtCur(base)}/mo). Invoice ${invNum} due ${todayFormatted(15)}.`
+          }
+        }).catch(()=>{});
+      }
+    } catch {}
+  }
   showOk("Switched agency plan to " + tier + "!"); refreshData();
 }
 async function saveAgencyBranding() {
