@@ -1209,6 +1209,7 @@ async function manualRefresh() {
 async function refreshData(silent = false) {
   if (!state.user) return;
   try {
+    await syncPlatformSettingsAndRole(state.user.id, state.user.email);
     const [{ data: jobRows }, { data: attRows }] = await Promise.all([
       sb.from("process_jobs").select("*"),
       sb.from("service_attempts").select("*")
@@ -1781,9 +1782,9 @@ function renderOwnerConsole(el) {
       <label>Global App Banner Message</label><input id="owBanner" value="${esc(s.globalBannerText)}" />
       <label class="check-row"><input id="owMaint" type="checkbox" ${s.maintenanceMode?'checked':''} /><span>Maintenance Mode Flag</span></label>
       <div class="divider"></div>
-      <label>Owner Square Link</label><input id="owSq" value="${esc(s.squarePaymentUrl)}" />
-      <label>Owner PayPal Link</label><input id="owPp" value="${esc(s.paypalPaymentUrl)}" />
-      <label>Owner Stripe Link</label><input id="owSt" value="${esc(s.stripePaymentUrl)}" />
+      <label>Owner Square Link</label><input id="owSq" autocomplete="off" value="${esc(s.squarePaymentUrl)}" />
+      <label>Owner PayPal Link</label><input id="owPp" autocomplete="off" value="${esc(s.paypalPaymentUrl)}" />
+      <label>Owner Stripe Link</label><input id="owSt" autocomplete="off" value="${esc(s.stripePaymentUrl)}" />
       <button class="btn btn-full" style="margin-top:10px;" onclick="saveMasterSettings()">Save Master Settings</button>
     </div>
 
