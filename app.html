@@ -1814,6 +1814,32 @@ function renderEmployerSettings(el) {
         `}
       </div>` : ""}
 
+    ${isOriginalEmployer(u) ? (() => {
+      const myInvs = state.subscriptionInvoices.filter(i => i.employerId === u.id);
+      return `
+        <div class="card">
+          <h2>My Agency Subscription &amp; Roll-Up Invoices (${myInvs.length})</h2>
+          <p class="muted" style="margin-bottom:8px;">Invoices stay UNPAID until the platform owner marks them PAID. Once marked PAID, your PDF download unlocks.</p>
+          ${!myInvs.length
+            ? `<p class="muted">No invoices generated for your agency yet.</p>`
+            : myInvs.map(inv => `
+              <div class="subcard">
+                <div class="between">
+                  <strong class="${inv.status === 'PAID' ? 'green' : 'orange'}">#${esc(inv.invoiceNumber)} • ${esc(inv.status)}</strong>
+                  <strong>$${fmtCur(inv.amountDue)}</strong>
+                </div>
+                <div class="muted" style="margin-top:3px;">${esc(inv.planLabel)} • Created: ${esc(inv.createdAt)} • Due: ${esc(inv.dueDate)} (${esc(inv.paymentTerms)})</div>
+                <div class="row" style="margin-top:8px;">
+                  ${inv.status === 'PAID'
+                    ? `<button class="btn btn-green btn-sm" onclick="downloadSubInvoicePdf('${inv.id}')">Download Paid Invoice PDF</button>`
+                    : `<span class="badge">Locked Until Marked PAID</span>`}
+                </div>
+              </div>
+            `).join("")}
+        </div>
+      `;
+    })() : ""}
+
     ${canTeam ? `
       <div class="card">
         <h2>Agency Profile, Server Pay Split &amp; Payment Links</h2>
