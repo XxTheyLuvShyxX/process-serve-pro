@@ -1134,15 +1134,27 @@ async function onAuthenticated(authUser) {
   const resolvedEmail = (authUser.email || profile.email || "").trim();
   const resolvedTermsAt = profile.terms_accepted_at || meta.terms_accepted_at || "";
   const resolvedTermsVer = profile.terms_version || meta.terms_version || "";
-  if ((resolvedTermsAt && !profile.terms_accepted_at) || (resolvedEmail && !profile.email)) {
+  const metaTier = (meta.subscription_tier || "").trim().toUpperCase();
+  const currentTier = (profile.subscription_tier || "").trim().toUpperCase();
+  const resolvedTier = (currentTier && currentTier !== "PAY_AS_YOU_GO")
+    ? currentTier
+    : (metaTier || currentTier || "PAY_AS_YOU_GO");
+
+  if (
+    (resolvedTermsAt && !profile.terms_accepted_at) ||
+    (resolvedEmail && !profile.email) ||
+    (resolvedTier && resolvedTier !== currentTier)
+  ) {
     await sb.from("profiles").update({
       email: resolvedEmail,
+      subscription_tier: resolvedTier,
       terms_accepted_at: resolvedTermsAt,
       terms_version: resolvedTermsVer
     }).eq("id", authUser.id);
     profile.terms_accepted_at = resolvedTermsAt;
     profile.terms_version = resolvedTermsVer;
     profile.email = resolvedEmail;
+    profile.subscription_tier = resolvedTier;
   }
 
   const ownerFlag = await syncPlatformSettingsAndRole(profile.id, resolvedEmail);
@@ -1253,7 +1265,7 @@ async function refreshData(silent = false) {
         clientQuoteAccepted: quoteAccepted, status: r.status || "OPEN",
         claimedByServerId: r.claimed_by_server_id || null, claimedByServerName: r.claimed_by_server_name || null,
         maxAttempts: r.max_attempts ?? 3, isPaid: !!r.is_paid, paidAt: r.paid_at || "",
-        isInvoiced: !!r.is_invoiced, invoicedAt: r.invoiced_at || "",
+        isInvoiced: !!r.is_invoiced, invoicedAt: r.invoiced_at || "", billedInInvoiceId: r.billed_in_invoice_id || "",
         auditLog: audit, attempts: logs
       };
     });
@@ -1321,50 +1333,108 @@ async function refreshData(silent = false) {
 }
 
 
-async function syncOwnSubscriptionInvoice() {
-  const emp = state.user;
-  if (!emp || !isOriginalEmployer(emp) || isAgencyFreeTesting(emp)) return;
-  const tier = (emp.subscriptionTier || "PAY_AS_YOU_GO").toUpperCase();
-  if (tier !== "GROWTH" && tier !== "UNLIMITED") return;
-  const monthKey = currentBillingMonthKey();
-  const invId = `inv_${emp.id}_${tier}_${monthKey}`;
-  if (state.subscriptionInvoices.some(i => i.id === invId)) return;
+function currentWeekKey() {
+  const d = new Date();
+  const day = d.getDay();
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
+  return `${start.getFullYear()}${String(start.getMonth()+1).padStart(2,"0")}${String(start.getDate()).padStart(2,"0")}`;
+}
 
+async function syncBillingCycleForEmployer(emp, notifyEmail = true) {
+  if (!emp || !isOriginalEmployer(emp) || isAgencyFreeTesting(emp)) return;
   const s = state.platformSettings;
-  const base = tier === "UNLIMITED" ? s.unlimitedMonthlyPrice : s.growthMonthlyPrice;
-  if (base <= 0) return;
-  const invNum = `SUB-${monthKey.replace("-", "")}-${emp.id.replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase() || "001"}`;
+  const tier = (emp.subscriptionTier || "PAY_AS_YOU_GO").toUpperCase();
   const links = [];
   if (s.squarePaymentUrl && s.squarePaymentUrl.startsWith("https://")) links.push({ name: "Square", url: s.squarePaymentUrl });
   if (s.paypalPaymentUrl && s.paypalPaymentUrl.startsWith("https://")) links.push({ name: "PayPal", url: s.paypalPaymentUrl });
   if (s.stripePaymentUrl && s.stripePaymentUrl.startsWith("https://")) links.push({ name: "Stripe", url: s.stripePaymentUrl });
+  const suffix = emp.id.replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase() || "001";
 
-  const row = {
-    id: invId, invoice_number: invNum, billing_cycle_key: `${emp.id}_${tier}_${monthKey}`,
-    employer_id: emp.id, employer_name: emp.fullName, agency_name: emp.fullName,
-    employer_email: emp.email, employer_phone: emp.phoneNumber, plan_tier: tier,
-    plan_label: `${tier} ($${fmtCur(base)}/mo)`, amount_due: base,
-    created_at: todayFormatted(0), due_date: todayFormatted(15), payment_terms: "Net 15",
-    payment_methods_json: JSON.stringify(["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]),
-    payment_links_json: JSON.stringify(links),
-    payment_instructions: `Monthly roll-up invoice for PROCESS SERVE PRO (${monthKey}).`, status: "UNPAID"
-  };
-  try {
-    await sb.from("agency_subscription_invoices").upsert(row);
-    await loadSubInvoices();
-    if (emp.email && emp.email.includes("@")) {
-      const linksText = links.length ? `\nPayment Links:\n${links.map(l => `${l.name}: ${l.url}`).join("\n")}` : "";
-      await sb.functions.invoke("notify-client-status", {
-        body: {
-          clientEmail: emp.email, employerEmail: "", notifyEmployerOnly: false,
-          clientFirmName: emp.fullName, agencyName: "PROCESS SERVE PRO",
-          statusLabel: `Monthly Invoice (${invNum})`,
-          customSubject: `[PROCESS SERVE PRO] Monthly Invoice ${invNum} — $${fmtCur(base)}`,
-          notes: `PROCESS SERVE PRO — Monthly Roll-Up Invoice (${invNum})\nAgency: ${emp.fullName}\nPlan: ${tier} ($${fmtCur(base)}/mo)\nTotal Amount Due: $${fmtCur(base)}\nTerms: Net 15 • Due: ${todayFormatted(15)}${linksText}`
-        }
-      });
-    }
-  } catch {}
+  if (tier === "PAY_AS_YOU_GO") {
+    const wkKey = currentWeekKey();
+    const invId = `inv_payg_${emp.id}_${wkKey}`;
+    if (state.subscriptionInvoices.some(i => i.id === invId)) return;
+    const unbilledClosed = state.jobs.filter(j =>
+      isJobClosed(j) &&
+      (state.jobEmployerById[j.id] === emp.id || (!state.jobEmployerById[j.id] && j.employerId === emp.id)) &&
+      !(j.billedInInvoiceId || "").trim()
+    );
+    if (!unbilledClosed.length) return;
+    const fees = unbilledClosed.reduce((sum, j) => sum + calculatePlatformFee(jobBillableAmt(j), s, false, false), 0);
+    const total = Math.round(fees * 100) / 100;
+    if (total <= 0) return;
+    const invNum = `PAYG-${wkKey}-${suffix}`;
+    const row = {
+      id: invId, invoice_number: invNum, billing_cycle_key: `${emp.id}_PAYG_WK_${wkKey}`,
+      employer_id: emp.id, employer_name: emp.fullName, agency_name: emp.fullName,
+      employer_email: emp.email, employer_phone: emp.phoneNumber, plan_tier: "PAY_AS_YOU_GO",
+      plan_label: `PAYG Weekly Roll-Up (${unbilledClosed.length} unbilled serve(s))`, amount_due: total,
+      created_at: todayFormatted(0), due_date: todayFormatted(15), payment_terms: "Net 15",
+      payment_methods_json: JSON.stringify(["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]),
+      payment_links_json: JSON.stringify(links),
+      payment_instructions: `Weekly PAYG roll-up invoice for PROCESS SERVE PRO (Week ${wkKey}).`, status: "UNPAID"
+    };
+    try {
+      await sb.from("agency_subscription_invoices").upsert(row);
+      for (const j of unbilledClosed) {
+        await sb.from("process_jobs").update({ billed_in_invoice_id: invId }).eq("id", j.id);
+        j.billedInInvoiceId = invId;
+      }
+      await loadSubInvoices();
+      if (notifyEmail && emp.email && emp.email.includes("@")) {
+        const linksText = links.length ? `\nPayment Links:\n${links.map(l => `${l.name}: ${l.url}`).join("\n")}` : "";
+        await sb.functions.invoke("notify-client-status", {
+          body: {
+            clientEmail: emp.email, employerEmail: "", notifyEmployerOnly: false,
+            clientFirmName: emp.fullName, agencyName: "PROCESS SERVE PRO",
+            statusLabel: `Weekly PAYG Invoice (${invNum})`,
+            customSubject: `[PROCESS SERVE PRO] Weekly PAYG Invoice ${invNum} — $${fmtCur(total)}`,
+            notes: `PROCESS SERVE PRO — Weekly PAYG Roll-Up Invoice (${invNum})\nAgency: ${emp.fullName}\nServes Billed Once: ${unbilledClosed.length}\nTotal Amount Due: $${fmtCur(total)}\nTerms: Net 15 • Due: ${todayFormatted(15)}${linksText}`
+          }
+        });
+      }
+    } catch {}
+    return;
+  }
+
+  if (tier === "GROWTH" || tier === "UNLIMITED") {
+    const monthKey = currentBillingMonthKey();
+    const invId = `inv_${emp.id}_${tier}_${monthKey}`;
+    if (state.subscriptionInvoices.some(i => i.id === invId)) return;
+    const base = tier === "UNLIMITED" ? s.unlimitedMonthlyPrice : s.growthMonthlyPrice;
+    if (base <= 0) return;
+    const invNum = `SUB-${monthKey.replace("-", "")}-${suffix}`;
+    const row = {
+      id: invId, invoice_number: invNum, billing_cycle_key: `${emp.id}_${tier}_${monthKey}`,
+      employer_id: emp.id, employer_name: emp.fullName, agency_name: emp.fullName,
+      employer_email: emp.email, employer_phone: emp.phoneNumber, plan_tier: tier,
+      plan_label: `${tier} ($${fmtCur(base)}/mo • Monthly Cycle)`, amount_due: base,
+      created_at: todayFormatted(0), due_date: todayFormatted(15), payment_terms: "Net 15",
+      payment_methods_json: JSON.stringify(["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]),
+      payment_links_json: JSON.stringify(links),
+      payment_instructions: `Monthly subscription invoice for PROCESS SERVE PRO (${monthKey}).`, status: "UNPAID"
+    };
+    try {
+      await sb.from("agency_subscription_invoices").upsert(row);
+      await loadSubInvoices();
+      if (notifyEmail && emp.email && emp.email.includes("@")) {
+        const linksText = links.length ? `\nPayment Links:\n${links.map(l => `${l.name}: ${l.url}`).join("\n")}` : "";
+        await sb.functions.invoke("notify-client-status", {
+          body: {
+            clientEmail: emp.email, employerEmail: "", notifyEmployerOnly: false,
+            clientFirmName: emp.fullName, agencyName: "PROCESS SERVE PRO",
+            statusLabel: `Monthly Invoice (${invNum})`,
+            customSubject: `[PROCESS SERVE PRO] Monthly Invoice ${invNum} — $${fmtCur(base)}`,
+            notes: `PROCESS SERVE PRO — Monthly Subscription Invoice (${invNum})\nAgency: ${emp.fullName}\nPlan: ${tier} ($${fmtCur(base)}/mo)\nTotal Amount Due: $${fmtCur(base)}\nTerms: Net 15 • Due: ${todayFormatted(15)}${linksText}`
+          }
+        });
+      }
+    } catch {}
+  }
+}
+
+async function syncOwnSubscriptionInvoice() {
+  await syncBillingCycleForEmployer(state.user, true);
 }
 
 async function loadSubInvoices() {
@@ -1882,6 +1952,9 @@ function renderOwnerConsole(el) {
             <div class="row" style="margin-top:10px;">
               <button class="btn btn-sm" onclick="saveAndEmailSubInvoice('${activeInv.id}')">Save &amp; Email Invoice</button>
               <button class="btn-outline ${activeInv.status==='PAID'?'':'green'} btn-sm" onclick="toggleSubInvoicePaid('${activeInv.id}')">${activeInv.status==='PAID'?'Mark Unpaid':'Mark Paid ✓'}</button>
+              ${activeInv.status === 'PAID'
+                ? `<button class="btn btn-green btn-sm" onclick="downloadSubInvoicePdf('${activeInv.id}')">Download Paid Invoice PDF</button>`
+                : `<span class="muted">Download unlocks once marked PAID</span>`}
             </div>
           </div>` : ""}
       `}
@@ -3133,44 +3206,12 @@ async function toggleFreeTester(empId, enabled) {
 }
 
 async function syncMonthlyRollupInvoices() {
-  const s = state.platformSettings;
-  const monthKey = currentBillingMonthKey();
   const emps = state.accounts.filter(a => isOriginalEmployer(a) && a.isActive && !isAgencyFreeTesting(a));
-  const links = [];
-  if (s.squarePaymentUrl.startsWith("https://")) links.push({ name: "Square", url: s.squarePaymentUrl });
-  if (s.paypalPaymentUrl.startsWith("https://")) links.push({ name: "PayPal", url: s.paypalPaymentUrl });
-  if (s.stripePaymentUrl.startsWith("https://")) links.push({ name: "Stripe", url: s.stripePaymentUrl });
-
   for (const emp of emps) {
-    const tier = emp.subscriptionTier || "PAY_AS_YOU_GO";
-    const closed = state.jobs.filter(j => isJobClosed(j) && state.jobEmployerById[j.id] === emp.id);
-    let base = 0, fees = 0;
-    if (tier === "UNLIMITED") {
-      base = s.unlimitedMonthlyPrice;
-      closed.forEach(j => fees += calculatePlatformFee(jobBillableAmt(j), s, true, false));
-    } else if (tier === "GROWTH") {
-      base = s.growthMonthlyPrice;
-      closed.forEach((j, idx) => fees += calculateGrowthServeFee(idx + 1, jobBillableAmt(j), s, false));
-    } else {
-      closed.forEach(j => fees += calculatePlatformFee(jobBillableAmt(j), s, false, false));
-    }
-    const total = Math.round((base + fees) * 100) / 100;
-    if (total <= 0) continue;
-    const cycleKey = `${emp.id}_${tier}_${monthKey}`;
-    const invNum = `${tier==='PAY_AS_YOU_GO'?'PAYG':'SUB'}-${monthKey.replace('-','')}-${emp.id.slice(-4).toUpperCase()}`;
-    await sb.from("agency_subscription_invoices").upsert({
-      id: `inv_${emp.id}_${tier}_${monthKey}`, invoice_number: invNum, billing_cycle_key: cycleKey,
-      employer_id: emp.id, employer_name: emp.fullName, agency_name: emp.fullName,
-      employer_email: emp.email, employer_phone: emp.phoneNumber, plan_tier: tier,
-      plan_label: `${tier} Monthly Roll-Up (${closed.length} serves)`, amount_due: total,
-      created_at: todayFormatted(0), due_date: todayFormatted(15), payment_terms: "Net 15",
-      payment_methods_json: JSON.stringify(["ACH / Bank Transfer","Check","Square","PayPal","Stripe"]),
-      payment_links_json: JSON.stringify(links),
-      payment_instructions: `Monthly roll-up invoice for PROCESS SERVE PRO (${monthKey}).`, status: "UNPAID"
-    });
+    await syncBillingCycleForEmployer(emp, false);
   }
   await loadSubInvoices();
-  showOk("Synced monthly roll-up invoices for all active PAYG, Growth & Unlimited agencies!");
+  showOk("Synced weekly PAYG & monthly Growth/Unlimited invoices!");
   renderApp();
 }
 
@@ -3190,6 +3231,27 @@ async function saveAndEmailSubInvoice(invId) {
     });
   }
   await loadSubInvoices(); showOk(`Saved & emailed ${inv.invoiceNumber}!`); renderApp();
+}
+
+
+function downloadSubInvoicePdf(invId) {
+  const inv = state.subscriptionInvoices.find(i => i.id === invId);
+  if (!inv || inv.status !== "PAID") return showErr("Invoice must be marked PAID before downloading.");
+  const linksStr = (inv.paymentLinks || []).map(l => `${l.name}: ${l.url}`).join("\n");
+  const txt = [
+    "========================================",
+    "PROCESS SERVE PRO — PAID INVOICE RECEIPT",
+    "========================================",
+    `Invoice #:  ${inv.invoiceNumber}`,
+    `Status:     PAID (${inv.paidAt || todayFormatted(0)})`,
+    `Agency:     ${inv.agencyName} (${inv.employerEmail})`,
+    `Plan:       ${inv.planLabel}`,
+    `Amount:     $${fmtCur(inv.amountDue)}`,
+    `Created:    ${inv.createdAt} • Due: ${inv.dueDate} (${inv.paymentTerms})`,
+    linksStr ? `\nPayment Links:\n${linksStr}` : "",
+    inv.paymentInstructions ? `\nNotes:\n${inv.paymentInstructions}` : ""
+  ].filter(Boolean).join("\n");
+  downloadTextPdf(`${inv.invoiceNumber}_PAID.pdf`, txt);
 }
 
 async function toggleSubInvoicePaid(invId) {
