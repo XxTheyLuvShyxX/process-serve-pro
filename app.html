@@ -895,7 +895,30 @@ function extractInvPayLinks(job) {
 function appendAudit(existing, actorName, action) {
   return JSON.stringify([...(existing || []), { timestampUtc: new Date().toISOString(), actorName, action }]);
 }
-function mapsUrl(addr) { return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`; }
+function mapsUrl(addr, originGps = null) {
+  const base = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`;
+  if (originGps && originGps.lat != null && originGps.lon != null) {
+    return `${base}&origin=${encodeURIComponent(`${Number(originGps.lat)},${Number(originGps.lon)}`)}`;
+  }
+  return base;
+}
+
+async function openJobNavigation(jobId, addr) {
+  const gps = await captureBrowserGps();
+  const j = state.jobs.find(x => x.id === jobId);
+  if (gps && j) {
+    j.claimLatitude = gps.lat;
+    j.claimLongitude = gps.lon;
+    try {
+      await sb.from("process_jobs").update({
+        claim_latitude: gps.lat,
+        claim_longitude: gps.lon
+      }).eq("id", jobId);
+    } catch {}
+  }
+  const url = mapsUrl(addr, gps || (j && j.claimLatitude != null && j.claimLongitude != null ? { lat: j.claimLatitude, lon: j.claimLongitude } : null));
+  window.open(url, "_blank", "noopener,noreferrer");
+}
 function multiRouteUrl(jobs) {
   if (jobs.length < 2) return null;
   const stops = sortJobs(jobs, "URGENCY").map(j => `${j.streetAddress}, ${j.serviceArea}`);
@@ -1689,8 +1712,8 @@ function renderJobCard(job, viewMode) {
       ${job.alternateAddress ? `<div class="orange" style="font-size:12.5px;">Alt / Work Address: ${esc(job.alternateAddress)}</div>` : ""}
       ${!isCli ? `
         <div class="row" style="margin:6px 0;">
-          <a class="btn-outline btn-sm" href="${mapsUrl(job.streetAddress + ', ' + job.serviceArea)}" target="_blank">Navigate to Primary</a>
-          ${job.alternateAddress ? `<a class="btn-outline white btn-sm" href="${mapsUrl(job.alternateAddress + ', ' + job.serviceArea)}" target="_blank">Navigate to Alt</a>` : ""}
+          <button type="button" class="btn-outline btn-sm" onclick="openJobNavigation('${job.id}', '${esc(job.streetAddress + ', ' + job.serviceArea)}')">Navigate to Primary</button>
+          ${job.alternateAddress ? `<button type="button" class="btn-outline white btn-sm" onclick="openJobNavigation('${job.id}', '${esc(job.alternateAddress + ', ' + job.serviceArea)}')">Navigate to Alt</button>` : ""}
         </div>` : ""}
       ${job.recipientPhysicalNotes ? `<div style="font-size:12.5px;margin-top:4px;">Skip-Trace: ${esc(job.recipientPhysicalNotes)}</div>` : ""}
       <div class="muted">Priority: ${esc(job.priority)} • Deadline: ${esc(job.deadline)} • Attempts: ${job.attempts.length} / ${job.maxAttempts ?? 'Unlimited'}</div>
