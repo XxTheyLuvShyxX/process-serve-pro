@@ -763,10 +763,39 @@ function jobBillableAmt(j) {
   const tf = last && last.proofForm ? parseFloat(String(last.proofForm.totalFee || "0").replace(/[$,]/g, "")) : 0;
   return tf > 0 ? tf : jobPayoutAmt(j);
 }
-function computeSplit(job, mode, val) {
-  const base = Math.max(0, jobPayoutAmt(job));
-  const srv = mode === "FLAT" ? Math.min(Math.max(0, val), base) : base * (Math.min(100, Math.max(0, val)) / 100);
-  return { srv, co: Math.max(0, base - srv) };
+function calcHaversineRoadMiles(lat1, lon1, lat2, lon2) {
+  if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return 0;
+  const toRad = d => (Number(d) * Math.PI) / 180;
+  const R = 3958.8; // Earth radius in miles
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const straight = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(straight * 1.22 * 10) / 10; // ~1.22x road routing multiplier
+}
+
+function getJobEffectiveMiles(job) {
+  if (Number(job.calculatedMiles) > 0) return Number(job.calculatedMiles);
+  const last = job.attempts && job.attempts.length ? job.attempts[job.attempts.length - 1] : null;
+  const manualMiles = parseFloat(last?.proofForm?.serviceMiles || "0") || 0;
+  if (manualMiles > 0) return manualMiles;
+  const pLat = last?.proofForm?.gpsLatitude ?? null;
+  const pLon = last?.proofForm?.gpsLongitude ?? null;
+  return calcHaversineRoadMiles(job.claimLatitude, job.claimLongitude, pLat, pLon);
+}
+
+function computeSplit(job, mode, val, freeMiles = 0, perMileRate = 0) {
+  const clientGross = Math.max(0, jobBillableAmt(job));
+  const basePay = mode === "FLAT"
+    ? Math.max(0, Number(val) || 0)
+    : Math.max(0, jobPayoutAmt(job)) * (Math.min(100, Math.max(0, Number(val) || 0)) / 100);
+  const miles = getJobEffectiveMiles(job);
+  const rate = Math.max(0, Number(perMileRate) || 0);
+  const thresh = Math.max(0, Number(freeMiles) || 0);
+  const extraMiles = rate > 0 ? Math.max(0, miles - thresh) : 0;
+  const mileageBonus = Math.round(extraMiles * rate * 100) / 100;
+  const srv = Math.round((basePay + mileageBonus) * 100) / 100;
+  return { srv, co: Math.max(0, clientGross - srv), miles, extraMiles, mileageBonus, basePay };
 }
 function decodePackets(rawUrl, fallbackName = "") {
   const t = (rawUrl || "").trim();
@@ -1116,6 +1145,8 @@ function mapProfileRow(p, isSelfSuper = false) {
     defaultPaymentTerms: p.default_payment_terms || "Net 15",
     serverPayMode: (p.server_pay_mode || "PERCENT").toUpperCase(),
     serverPayValue: Number(p.server_pay_value ?? 100.0),
+    serverFreeMiles: Number(p.server_free_miles ?? 0.0),
+    serverPerMileRate: Number(p.server_per_mile_rate ?? 0.0),
     squarePaymentUrl: p.square_payment_url || "",
     paypalPaymentUrl: p.paypal_payment_url || "",
     stripePaymentUrl: p.stripe_payment_url || "",
@@ -1266,6 +1297,8 @@ async function refreshData(silent = false) {
         claimedByServerId: r.claimed_by_server_id || null, claimedByServerName: r.claimed_by_server_name || null,
         maxAttempts: r.max_attempts ?? 3, isPaid: !!r.is_paid, paidAt: r.paid_at || "",
         isInvoiced: !!r.is_invoiced, invoicedAt: r.invoiced_at || "", billedInInvoiceId: r.billed_in_invoice_id || "",
+        claimLatitude: r.claim_latitude ?? null, claimLongitude: r.claim_longitude ?? null,
+        calculatedMiles: Number(r.calculated_miles ?? 0.0),
         auditLog: audit, attempts: logs
       };
     });
@@ -1705,9 +1738,11 @@ function renderPayoutsBilling(el) {
   const ytdJobs = closed.filter(j => jobRefDate(j).getFullYear() === new Date().getFullYear());
   const mode = state.user.serverPayMode || "PERCENT";
   const val = Number(state.user.serverPayValue ?? 100);
+  const freeMi = Number(state.user.serverFreeMiles ?? 0);
+  const mileRate = Number(state.user.serverPerMileRate ?? 0);
 
-  const sumSrv = arr => arr.reduce((s,j) => s + computeSplit(j, mode, val).srv, 0);
-  const sumCo = arr => arr.reduce((s,j) => s + computeSplit(j, mode, val).co, 0);
+  const sumSrv = arr => arr.reduce((s,j) => s + computeSplit(j, mode, val, freeMi, mileRate).srv, 0);
+  const sumCo = arr => arr.reduce((s,j) => s + computeSplit(j, mode, val, freeMi, mileRate).co, 0);
   const sumBill = arr => arr.reduce((s,j) => s + jobBillableAmt(j), 0);
 
   const subTabs = [
@@ -1746,7 +1781,7 @@ function renderPayoutsBilling(el) {
       <div class="card">
         <h2>Total YTD Server Payouts</h2>
         <div style="font-weight:700;">YTD Owed: <span class="red">$${fmtCur(sumSrv(ytdJobs.filter(j=>!j.isPaid)))}</span> • YTD Paid: <span class="green">$${fmtCur(sumSrv(ytdJobs.filter(j=>j.isPaid)))}</span></div>
-        <div class="muted">Pay Rule: ${mode === 'FLAT' ? '$' + fmtCur(val) + ' flat/delivery' : fmtCur(val) + '% per delivery'}</div>
+        <div class="muted">Pay Rule: ${mode === 'FLAT' ? '$' + fmtCur(val) + ' flat/job' : fmtCur(val) + '% per job'}${mileRate > 0 ? ` + $${fmtCur(mileRate)}/mi over ${freeMi} mi` : ' (No mileage bonus)'}</div>
       </div>
       ${Object.entries(bySrv).map(([name, sJobs]) => `
         <div class="card">
@@ -1759,7 +1794,11 @@ function renderPayoutsBilling(el) {
             <div class="subcard between">
               <div>
                 <div style="font-size:13px;font-weight:700;">${esc(j.id)} • ${esc(j.recipientName)}</div>
-                <div class="orange" style="font-size:12px;">Server Pay: $${fmtCur(computeSplit(j,mode,val).srv)}</div>
+                ${(() => {
+                  const sp = computeSplit(j, mode, val, freeMi, mileRate);
+                  const miNote = sp.mileageBonus > 0 ? ` ($${fmtCur(sp.basePay)} base + $${fmtCur(sp.mileageBonus)} for ${sp.extraMiles.toFixed(1)} mi over ${freeMi} mi)` : (sp.miles > 0 ? ` (${sp.miles.toFixed(1)} mi)` : '');
+                  return `<div class="orange" style="font-size:12px;">Server Pay: $${fmtCur(sp.srv)}${miNote}</div>`;
+                })()}
               </div>
               <button class="btn-outline ${j.isPaid?'green':''} btn-sm" onclick="toggleJobFlag('${j.id}','is_paid')">${j.isPaid?'Paid ✓':'Mark Paid'}</button>
             </div>
@@ -1845,14 +1884,19 @@ function renderEmployerSettings(el) {
         <h2>Agency Profile, Server Pay Split &amp; Payment Links</h2>
         <div class="grid-2">
           <div>
-            <label>Server Pay Rate Type</label>
+            <label>Server Base Pay Type</label>
             <select id="setPayMode">
               <option value="PERCENT" ${u.serverPayMode!=='FLAT'?'selected':''}>Percentage (%)</option>
-              <option value="FLAT" ${u.serverPayMode==='FLAT'?'selected':''}>Flat Dollar ($)</option>
+              <option value="FLAT" ${u.serverPayMode==='FLAT'?'selected':''}>Flat Dollar ($ per job)</option>
             </select>
           </div>
-          <div><label>Server Pay Value (% or $)</label><input id="setPayVal" type="number" step="0.01" value="${esc(u.serverPayValue)}" /></div>
+          <div><label>Base Pay Value (% or $)</label><input id="setPayVal" type="number" step="0.01" value="${esc(u.serverPayValue)}" /></div>
         </div>
+        <div class="grid-2">
+          <div><label>Free Base Miles Included (0 = from mile 0)</label><input id="setFreeMiles" type="number" step="0.1" min="0" value="${esc(u.serverFreeMiles ?? 0)}" placeholder="e.g. 20" /></div>
+          <div><label>Extra Pay Per Mile Over Threshold ($ — 0 to disable)</label><input id="setPerMile" type="number" step="0.01" min="0" value="${esc(u.serverPerMileRate ?? 0)}" placeholder="e.g. 1.35" /></div>
+        </div>
+        <div class="muted" style="margin-top:4px;">Example: Set Flat Dollar = <strong>25</strong>, Free Base Miles = <strong>20</strong>, Per-Mile Rate = <strong>1.35</strong> to pay $25/job + $1.35/mi over 20 miles. Set Per-Mile Rate to <strong>0</strong> if you don't pay extra mileage.</div>
         <label>Agency Address</label><input id="setAddr" value="${esc(u.agencyAddress)}" />
         <div class="grid-2">
           <div><label>License # (Optional)</label><input id="setLic" value="${esc(u.licenseNumber)}" /></div>
@@ -2487,10 +2531,17 @@ async function unclaimJob(jobId) {
 
 async function claimJob(jobId) {
   const j = state.jobs.find(x => x.id === jobId);
+  const startGps = await captureBrowserGps();
   const { error } = await sb.rpc("claim_job", { p_job_id: jobId, p_server_name: state.user.fullName });
   if (error) return showErr(error.message);
+  if (startGps) {
+    await sb.from("process_jobs").update({
+      claim_latitude: startGps.lat,
+      claim_longitude: startGps.lon
+    }).eq("id", jobId);
+  }
   if (j) sendClientStatusEmail(j, `Claimed by Process Server (${state.user.fullName})`, j.attempts.length);
-  showOk("Claimed " + jobId + "!"); refreshData();
+  showOk("Claimed " + jobId + (startGps ? " (Trip start GPS saved)!" : "!")); refreshData();
 }
 
 async function confirmDeleteJob(jobId) {
@@ -2712,7 +2763,11 @@ async function uploadProofRecord(j, attemptNum, outcome, nextStatus, pf, notes, 
     gps_accuracy_meters: pf.gpsAccuracyMeters, gps_captured_at: pf.gpsTimestamp
   });
   if (aErr) throw aErr;
-  const upd = { audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Submitted Attempt #${attemptNum} (${outcome})`) };
+  const manualMi = parseFloat(pf.serviceMiles || "0") || 0;
+  const gpsMi = calcHaversineRoadMiles(j.claimLatitude, j.claimLongitude, pf.gpsLatitude, pf.gpsLongitude);
+  const tripMiles = manualMi > 0 ? manualMi : gpsMi;
+  const upd = { audit_log_json: appendAudit(j.auditLog, state.user.fullName, `Submitted Attempt #${attemptNum} (${outcome})${tripMiles > 0 ? ` • ${tripMiles} mi` : ''}`) };
+  if (tripMiles > 0) upd.calculated_miles = tripMiles;
   if (nextStatus !== "CLAIMED") upd.status = nextStatus;
   await sb.from("process_jobs").update(upd).eq("id", j.id);
   const friendly = nextStatus === "SERVED" ? "SERVED (Completed)" : (nextStatus === "UNSERVED" ? "UNSERVED (Max Attempts Reached)" : `Attempt #${attemptNum} Recorded (Nonservice)`);
@@ -3145,6 +3200,8 @@ async function saveAgencyBranding() {
   const { error } = await sb.from("profiles").update({
     server_pay_mode: document.getElementById("setPayMode").value,
     server_pay_value: parseFloat(document.getElementById("setPayVal").value) || 0,
+    server_free_miles: Math.max(0, parseFloat(document.getElementById("setFreeMiles").value) || 0),
+    server_per_mile_rate: Math.max(0, parseFloat(document.getElementById("setPerMile").value) || 0),
     agency_address: document.getElementById("setAddr").value.trim(),
     license_number: document.getElementById("setLic").value.trim(),
     default_payment_terms: document.getElementById("setTerms").value.trim() || "Net 15",
